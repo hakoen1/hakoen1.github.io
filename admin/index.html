@@ -98,6 +98,35 @@
   .hrow .r{font-size:13px}
   .r.done{color:var(--ok)} .r.failed,.r.expired{color:var(--bad)} .r.pending{color:var(--warn)}
 
+  /* ===== הכנסות ===== */
+  .income{margin:4px 0 22px;border:1px solid var(--rule);background:var(--paper2)}
+  .income-head{display:flex;align-items:baseline;gap:12px;padding:12px 16px 0;flex-wrap:wrap}
+  .income-head h2{margin:0;font-size:19px}
+  .income-head .note{color:var(--muted);font-size:13px}
+  .income-head .spacer{flex:1}
+  .income-grid{display:grid;grid-template-columns:repeat(3,1fr) 1.4fr}
+  .income-grid .cell{border-left:1px solid var(--rule)}
+  .income-grid .cell:last-child{border-left:0}
+  .income-grid .v{font-size:22px;font-variant-numeric:tabular-nums}
+  .income-grid .s{line-height:1.6}
+  .bars{display:flex;align-items:flex-end;gap:3px;height:62px;margin-top:6px;direction:ltr}
+  .bars .b{flex:1;background:var(--gold2);min-height:2px;border-radius:2px 2px 0 0;position:relative}
+  .bars .b.today{background:var(--gold)}
+  .bars .b:hover{background:var(--ink2)}
+  .bars-axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);direction:ltr;margin-top:3px}
+
+  /* ===== היסטוריית שימוש ===== */
+  .modal.wide{width:760px;max-height:88vh;display:flex;flex-direction:column}
+  .hist-sum{font-size:14px;color:var(--ink2);margin:0 0 10px}
+  .hist-filter{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .hist-filter .btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .hist-scroll{overflow:auto;flex:1;min-height:120px;border:1px solid var(--rule)}
+  .hist-scroll table{border:0}
+  .hist-scroll th{position:sticky;top:0}
+  .kind{font-size:12px;padding:1px 7px;border-radius:9px;white-space:nowrap}
+  .kind.s{background:#e6ecf5;color:#2f4f7a} .kind.p{background:var(--goldbg);color:#8a5f0c}
+  .lt{font-size:12px;color:var(--muted)}
+
   /* ===== חלון ===== */
   .modal-bg{position:fixed;inset:0;background:rgba(34,37,44,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
   .modal-bg.show{display:flex}
@@ -113,6 +142,10 @@
 
   @media (max-width:760px){
     .status-strip{grid-template-columns:1fr 1fr}
+    .income-grid{grid-template-columns:1fr 1fr 1fr}
+    .income-grid .cell:nth-child(3){border-left:0}
+    .income-grid .cell:last-child{grid-column:1 / -1;border-top:1px solid var(--rule)}
+    .income-grid .v{font-size:17px}
     .cell:nth-child(2){border-left:0}
     .cell:nth-child(1),.cell:nth-child(2){border-bottom:1px solid var(--rule)}
     .hide-sm{display:none}
@@ -158,6 +191,21 @@
   </div>
   <p class="stale" id="stale"></p>
 
+  <section class="income" id="incomeBox" style="display:none">
+    <div class="income-head">
+      <h2>סיכום הכנסות</h2>
+      <span class="note">חיובים על זמן שימוש והדפסות</span>
+      <div class="spacer"></div>
+      <button class="btn ghost small" id="allHistBtn">היסטוריית שימוש</button>
+    </div>
+    <div class="income-grid">
+      <div class="cell"><div class="k">היום</div><div class="v" id="incToday">—</div><div class="s" id="incTodaySub"></div></div>
+      <div class="cell"><div class="k">השבוע</div><div class="v" id="incWeek">—</div><div class="s" id="incWeekSub"></div></div>
+      <div class="cell"><div class="k">החודש</div><div class="v" id="incMonth">—</div><div class="s" id="incMonthSub"></div></div>
+      <div class="cell"><div class="k">14 הימים האחרונים</div><div class="bars" id="incBars"></div><div class="bars-axis" id="incAxis"></div></div>
+    </div>
+  </section>
+
   <div class="ledger-head">
     <h2>משתמשים ויתרות</h2>
     <span class="count" id="usersCount"></span>
@@ -197,6 +245,25 @@
       <button class="btn ghost" type="button" id="mCancel">ביטול</button>
     </div>
   </form>
+</div>
+
+<!-- ===================== היסטוריית שימוש ===================== -->
+<div class="modal-bg" id="histBg">
+  <div class="modal wide" role="dialog" aria-labelledby="hTitle">
+    <h3 id="hTitle">היסטוריית שימוש</h3>
+    <div class="who" id="hWho"></div>
+    <div class="hist-filter" id="hFilter">
+      <button class="btn ghost small on" data-k="">הכל</button>
+      <button class="btn ghost small" data-k="s">כניסות</button>
+      <button class="btn ghost small" data-k="p">הדפסות</button>
+    </div>
+    <p class="hist-sum" id="hSum"></p>
+    <div class="hist-scroll"><table>
+      <thead><tr><th>מתי</th><th id="hUserCol">משתמש</th><th>סוג</th><th>פירוט</th><th>חיוב (₪)</th></tr></thead>
+      <tbody id="hBody"></tbody>
+    </table></div>
+    <div class="row"><button class="btn ghost" type="button" id="hClose">סגירה</button></div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -287,6 +354,7 @@
     token = "";
     sessionStorage.removeItem("pc_ra_token");
     clearInterval(timer);
+    closeHistory();
     data = null;
     $("appView").style.display = "none";
     $("loginView").style.display = "";
@@ -365,10 +433,37 @@
     $("stUsers").textContent = users.length.toLocaleString("he-IL");
     $("stBalance").textContent = "סך היתרות " + money(s.total_balance) + " ₪";
 
+    renderIncome(s.income);
+
     $("stale").textContent = data.snapshot_at ? "הנתונים מהעמדה עודכנו " + fmtTime(data.snapshot_at) + ". הדף מתרענן לבד." : "";
 
     renderUsers();
     renderHistory();
+  }
+
+  // ---------- הכנסות ----------
+  function incSub(p) {
+    if (!p) return "";
+    const parts = [];
+    if (p.nedarim) parts.push("נדרים פלוס " + money(p.nedarim));
+    if (p.local) parts.push("מיתרות " + money(p.local));
+    const line2 = (p.sessions || 0) + " כניסות · " + (p.pages || 0) + " דפים";
+    return parts.concat([line2]).map(esc).join("<br>");
+  }
+  function renderIncome(inc) {
+    if (!inc) { $("incomeBox").style.display = "none"; return; }
+    $("incomeBox").style.display = "";
+    for (const [k, id] of [["today", "incToday"], ["week", "incWeek"], ["month", "incMonth"]]) {
+      $(id).textContent = money(inc[k]?.total) + " ₪";
+      $(id + "Sub").innerHTML = incSub(inc[k]);
+    }
+    const days = inc.daily || [];
+    const max = Math.max(1, ...days.map(d => Number(d.a) || 0));
+    const dm = d => d.slice(8, 10) + "/" + d.slice(5, 7);
+    $("incBars").innerHTML = days.map((d, i) =>
+      '<div class="b' + (i === days.length - 1 ? " today" : "") + '" style="height:' + Math.round((Number(d.a) || 0) / max * 100) +
+      '%" title="' + esc(dm(d.d) + ": " + money(d.a) + " ₪") + '"></div>').join("");
+    $("incAxis").innerHTML = days.length ? "<span>" + esc(dm(days[0].d)) + "</span><span>היום</span>" : "";
   }
 
   function matches(u, q) {
@@ -465,6 +560,7 @@
           "<button class='btn small' data-act='bal' data-u='" + esc(u.u) + "'>יתרה</button>" +
           "<button class='btn ghost small' data-act='block' data-u='" + esc(u.u) + "'>" + (u.bl ? "שחרר" : "חסום") + "</button>" +
           "<button class='btn ghost small' data-act='pw' data-u='" + esc(u.u) + "'>סיסמה</button>" +
+          "<button class='btn ghost small' data-act='hist' data-u='" + esc(u.u) + "'>היסטוריה</button>" +
         "</td></tr>";
     });
     body.innerHTML = rows.join("");
@@ -512,7 +608,7 @@
   function closeModal() { $("modalBg").classList.remove("show"); modalSubmit = null; }
   $("mCancel").addEventListener("click", closeModal);
   $("modalBg").addEventListener("click", e => { if (e.target === $("modalBg")) closeModal(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal(); closeHistory(); } });
 
   $("modalForm").addEventListener("submit", async e => {
     e.preventDefault();
@@ -554,6 +650,7 @@
     if (!b) return;
     const u = findUser(b.dataset.u);
     if (!u) return;
+    if (b.dataset.act === "hist") { openHistory(u); return; }
 
     if (b.dataset.act === "bal") {
       openModal("עדכון יתרה", who(u),
@@ -586,6 +683,72 @@
         }, "שלח לעמדה");
     }
   });
+
+  // ---------- היסטוריית שימוש ----------
+  let hist = null, histUser = null, histKind = "";
+  const LT_TEXT = { n: "נדרים", l: "מקומי", a: "מנהל" };
+
+  async function openHistory(u) {
+    histUser = u; hist = null; histKind = "";
+    $("hTitle").textContent = u ? "היסטוריית שימוש - " + (u.n || u.u) : "היסטוריית שימוש - כל המשתמשים";
+    $("hWho").textContent = "30 הימים האחרונים";
+    $("hUserCol").style.display = u ? "none" : "";
+    document.querySelectorAll("#hFilter .btn").forEach(x => x.classList.toggle("on", x.dataset.k === ""));
+    $("hSum").textContent = "";
+    $("hBody").innerHTML = '<tr><td colspan="5" class="empty">טוען...</td></tr>';
+    $("histBg").classList.add("show");
+    try {
+      const res = await rpc("ra_get_history", { p_token: token, p_username: u ? u.u : null });
+      if (res.error === "session") { closeHistory(); logout(ERR.session); return; }
+      if (res.error) throw new Error(res.error);
+      hist = res;
+      if (res.history_at) $("hWho").textContent = "30 הימים האחרונים · עודכן מהעמדה " + fmtTime(res.history_at);
+      renderHistTable();
+    } catch {
+      $("hBody").innerHTML = '<tr><td colspan="5" class="empty">אין חיבור לשרת. נסה שוב.</td></tr>';
+    }
+  }
+  function closeHistory() { $("histBg").classList.remove("show"); }
+
+  function renderHistTable() {
+    if (!hist) return;
+    if (!hist.history_at) {
+      $("hBody").innerHTML = '<tr><td colspan="5" class="empty">העמדה עוד לא שלחה היסטוריה. היא נשלחת כל חצי שעה מעמדות בגרסה החדשה.</td></tr>';
+      return;
+    }
+    const all = hist.records || [];
+    const list = histKind ? all.filter(r => r.k === histKind) : all;
+    const sum = list.reduce((t, r) => t + (Number(r.a) || 0), 0);
+    const ses = list.filter(r => r.k === "s"), prn = list.filter(r => r.k === "p");
+    $("hSum").textContent = "סה\"כ חיובים " + money(sum) + " ₪ · " + ses.length + " כניסות (" +
+      ses.reduce((t, r) => t + (r.min || 0), 0) + " דק') · " + prn.reduce((t, r) => t + (r.pg || 0), 0) + " דפים";
+    if (list.length === 0) {
+      $("hBody").innerHTML = '<tr><td colspan="5" class="empty">אין רשומות.</td></tr>';
+      return;
+    }
+    const showUser = !histUser;
+    $("hBody").innerHTML = list.slice(0, 1000).map(r => {
+      const detail = r.k === "s"
+        ? (r.min || 0) + " דק'" + (r.x ? " · " + r.x : "")
+        : (r.pg || 0) + " דפים" + (r.x ? " · " + r.x : "");
+      return "<tr><td class='idc'>" + esc(fmtTime(r.t)) + "</td>" +
+        (showUser ? "<td>" + esc(r.n || r.u) + (r.lt ? " <span class='lt'>" + esc(LT_TEXT[r.lt] || "") + "</span>" : "") + "</td>" : "") +
+        "<td><span class='kind " + (r.k === "p" ? "p" : "s") + "'>" + (r.k === "p" ? "הדפסה" : "כניסה") + "</span></td>" +
+        "<td>" + esc(detail) + "</td>" +
+        "<td class='num'>" + money(r.a) + "</td></tr>";
+    }).join("") + (list.length > 1000 ? '<tr><td colspan="5" class="empty">מוצגות 1000 הרשומות האחרונות.</td></tr>' : "");
+  }
+
+  $("hFilter").addEventListener("click", e => {
+    const b = e.target.closest("button[data-k]");
+    if (!b) return;
+    histKind = b.dataset.k;
+    document.querySelectorAll("#hFilter .btn").forEach(x => x.classList.toggle("on", x === b));
+    renderHistTable();
+  });
+  $("hClose").addEventListener("click", closeHistory);
+  $("histBg").addEventListener("click", e => { if (e.target === $("histBg")) closeHistory(); });
+  $("allHistBtn").addEventListener("click", () => openHistory(null));
 
   $("addUserBtn").addEventListener("click", () => {
     openModal("משתמש חדש", "המשתמש יתווסף לעמדה עם פרופיל התשלום הרגיל.",
