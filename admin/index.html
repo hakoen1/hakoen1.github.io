@@ -72,6 +72,10 @@
   .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
   table{width:100%;border-collapse:collapse;background:var(--paper2);border:1px solid var(--rule)}
   th{font-size:12.5px;color:var(--muted);font-weight:500;text-align:right;padding:9px 10px;border-bottom:2px solid var(--ink);background:#efe6d3}
+  th[data-sort]{cursor:pointer;user-select:none;white-space:nowrap}
+  th[data-sort]:hover{color:var(--ink)}
+  th[data-sort] .arr{display:inline-block;width:12px;margin-right:3px;color:var(--gold);font-size:11px}
+  th.sorted{color:var(--ink);font-weight:700}
   td{padding:9px 10px;border-bottom:1px solid #e8dfcc;vertical-align:middle}
   tr:hover td{background:#fffdf7}
   td.num{font-variant-numeric:tabular-nums;direction:ltr;text-align:right;font-weight:700}
@@ -159,6 +163,7 @@
     <span class="count" id="usersCount"></span>
     <div class="spacer"></div>
     <input type="text" class="search" id="search" placeholder="חיפוש לפי שם, שם משתמש, ת.ז או טלפון">
+    <button class="btn ghost" id="exportBtn" title="שמירת הרשימה לקובץ שנפתח באקסל">ייצוא לאקסל</button>
     <button class="btn" id="addUserBtn">+ משתמש חדש</button>
   </div>
 
@@ -166,7 +171,7 @@
   <table>
     <thead>
       <tr>
-        <th>שם משתמש</th><th>שם</th><th class="hide-sm">ת.ז</th><th class="hide-sm">טלפון</th><th>יתרה (₪)</th><th>מצב</th><th></th>
+        <th data-sort="u">שם משתמש<span class="arr"></span></th><th data-sort="n">שם<span class="arr"></span></th><th data-sort="id" class="hide-sm">ת.ז<span class="arr"></span></th><th data-sort="ph" class="hide-sm">טלפון<span class="arr"></span></th><th data-sort="b">יתרה (₪)<span class="arr"></span></th><th data-sort="st">מצב<span class="arr"></span></th><th></th>
       </tr>
     </thead>
     <tbody id="usersBody"></tbody>
@@ -371,10 +376,69 @@
     return [u.u, u.n, u.id, u.ph].some(x => String(x || "").toLowerCase().includes(q));
   }
 
-  function renderUsers() {
+  // ---------- מיון ----------
+  let sortKey = "u", sortDir = 1;
+  const collator = new Intl.Collator("he", { numeric: true, sensitivity: "base" });
+  const statusRank = u => (u.bl ? 2 : 0) + (u.f ? 1 : 0);
+  function compareUsers(a, b) {
+    let r;
+    if (sortKey === "b") r = (Number(a.b) || 0) - (Number(b.b) || 0);
+    else if (sortKey === "st") r = statusRank(a) - statusRank(b);
+    else r = collator.compare(String(a[sortKey] ?? ""), String(b[sortKey] ?? ""));
+    if (r === 0 && sortKey !== "u") r = collator.compare(String(a.u), String(b.u));
+    return r * sortDir;
+  }
+  document.querySelectorAll("th[data-sort]").forEach(th => th.addEventListener("click", () => {
+    const k = th.dataset.sort;
+    if (sortKey === k) sortDir = -sortDir;
+    else { sortKey = k; sortDir = (k === "b" || k === "st") ? -1 : 1; }   // יתרה ומצב: מהגבוה לנמוך קודם
+    renderUsers();
+  }));
+  function markSortHeaders() {
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+      const on = th.dataset.sort === sortKey;
+      th.classList.toggle("sorted", on);
+      th.querySelector(".arr").textContent = on ? (sortDir > 0 ? "▲" : "▼") : "";
+    });
+  }
+
+  function currentList() {
     const users = data?.snapshot?.users || [];
     const q = $("search").value.trim().toLowerCase();
-    const list = users.filter(u => matches(u, q));
+    return users.filter(u => matches(u, q)).sort(compareUsers);
+  }
+
+  // ---------- ייצוא לאקסל ----------
+  // CSV עם BOM (כדי שאקסל יזהה עברית). מספרים עם 0 בהתחלה (ת.ז, טלפון)
+  // נשמרים כטקסט, אחרת אקסל מוחק את ה-0.
+  $("exportBtn").addEventListener("click", () => {
+    const list = currentList();
+    if (list.length === 0) { toast("אין משתמשים לייצוא."); return; }
+    const cell = v => {
+      let s = String(v ?? "");
+      if (/^\d+$/.test(s) && (s[0] === "0" || s.length > 11)) s = '="' + s + '"';
+      else if (/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    };
+    const rows = [["שם משתמש", "שם", "תעודת זהות", "טלפון", "יתרה", "חסום", "חינמי"]];
+    for (const u of list) rows.push([u.u, u.n, u.id, u.ph, (Number(u.b) || 0).toFixed(2), u.bl ? "כן" : "לא", u.f ? "כן" : "לא"]);
+    const csv = "\uFEFF" + rows.map(r => r.map(cell).join(",")).join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    const d = new Date();
+    const stamp = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    a.href = URL.createObjectURL(blob);
+    a.download = "משתמשים " + (data?.station || "") + " " + stamp + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast("נשמרו " + list.length + " משתמשים לקובץ.");
+  });
+
+  function renderUsers() {
+    markSortHeaders();
+    const users = data?.snapshot?.users || [];
+    const q = $("search").value.trim().toLowerCase();
+    const list = currentList();
     const pend = pendingByUser();
     $("usersCount").textContent = q ? list.length + " מתוך " + users.length : "";
 
