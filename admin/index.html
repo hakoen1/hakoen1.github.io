@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ניהול עמדה מרחוק | PrintClick</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f5efe3; --paper2:#fbf8f1; --ink:#22252c; --ink2:#4a4f5a; --muted:#857d6e;
+    --rule:#d9cdb5; --gold:#b98317; --gold2:#e9c46a; --goldbg:#f7ead0;
+    --ok:#2f7a4a; --okbg:#e3f1e6; --warn:#a4630c; --warnbg:#fbecd2; --bad:#a83232; --badbg:#f6dfdc;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:Heebo,"Segoe UI",Arial,sans-serif;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.5}
+  button,input{font:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+
+  /* ===== כותרת ===== */
+  header{background:var(--ink);color:#f3ead6;border-bottom:3px solid var(--gold)}
+  header .wrap{display:flex;align-items:center;gap:14px;min-height:62px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.3px}
+  .brand img{width:30px;height:30px;border-radius:6px}
+  .brand small{font-weight:500;color:var(--gold2);font-size:14px}
+  header .spacer{flex:1}
+  .hdr-station{color:#e8dcc1;font-size:15px}
+  .link-btn{background:none;border:1px solid #5b5f69;color:#e8dcc1;border-radius:6px;padding:5px 12px;cursor:pointer}
+  .link-btn:hover{border-color:var(--gold2);color:#fff}
+
+  /* ===== כניסה ===== */
+  .login{max-width:420px;margin:56px auto;background:var(--paper2);border:1px solid var(--rule);border-top:4px solid var(--gold);
+         border-radius:4px;padding:28px 28px 24px;box-shadow:0 10px 30px rgba(60,45,15,.08)}
+  .login h1{margin:0 0 4px;font-size:24px}
+  .login p.sub{margin:0 0 22px;color:var(--muted);font-size:14px}
+  label{display:block;font-weight:500;margin:0 0 4px;font-size:14px;color:var(--ink2)}
+  input[type=text],input[type=password],input[type=number],input[type=tel]{
+    width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:4px;background:#fff;color:var(--ink);margin-bottom:14px}
+  input:focus{outline:2px solid var(--gold2);border-color:var(--gold)}
+  input.ltr{direction:ltr;text-align:left}
+  .btn{background:var(--gold);color:#fff;border:0;border-radius:4px;padding:10px 18px;font-weight:700;cursor:pointer}
+  .btn:hover{background:#a37213}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn.full{width:100%}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+  .btn.ghost:hover{border-color:var(--gold);background:var(--goldbg)}
+  .btn.small{padding:5px 10px;font-size:13px;font-weight:500}
+  .err{color:var(--bad);font-size:14px;min-height:20px;margin-top:10px}
+  .hint{font-size:13px;color:var(--muted);margin-top:16px;border-top:1px dashed var(--rule);padding-top:12px}
+
+  /* ===== מצב העמדה ===== */
+  .status-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:22px 0 8px;border:1px solid var(--rule);background:var(--paper2)}
+  .cell{padding:14px 16px;border-left:1px solid var(--rule)}
+  .cell:last-child{border-left:0}
+  .cell .k{font-size:12.5px;color:var(--muted);text-transform:none;margin-bottom:2px}
+  .cell .v{font-size:18px;font-weight:700}
+  .cell .s{font-size:13px;color:var(--ink2)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px;vertical-align:middle}
+  .dot.ok{background:var(--ok)} .dot.bad{background:var(--bad)} .dot.warn{background:var(--warn)}
+  .stale{font-size:13px;color:var(--muted);margin:0 0 18px}
+
+  /* ===== פנקס המשתמשים ===== */
+  .ledger-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:18px 0 10px}
+  .ledger-head h2{margin:0;font-size:21px}
+  .ledger-head .count{color:var(--muted);font-size:14px}
+  .ledger-head .spacer{flex:1}
+  .ledger-head input.search{width:280px;max-width:100%;margin:0}
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;background:var(--paper2);border:1px solid var(--rule)}
+  th{font-size:12.5px;color:var(--muted);font-weight:500;text-align:right;padding:9px 10px;border-bottom:2px solid var(--ink);background:#efe6d3}
+  td{padding:9px 10px;border-bottom:1px solid #e8dfcc;vertical-align:middle}
+  tr:hover td{background:#fffdf7}
+  td.num{font-variant-numeric:tabular-nums;direction:ltr;text-align:right;font-weight:700}
+  td.idc{direction:ltr;text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;margin-left:4px;white-space:nowrap}
+  .tag.blocked{background:var(--badbg);color:var(--bad)}
+  .tag.free{background:var(--okbg);color:var(--ok)}
+  .tag.pending{background:var(--warnbg);color:var(--warn)}
+  .actions{white-space:nowrap}
+  .actions .btn{margin-left:4px}
+  .empty{padding:28px;text-align:center;color:var(--muted)}
+  .more{text-align:center;margin:10px 0}
+
+  /* ===== פעולות אחרונות ===== */
+  .history{margin:28px 0 40px}
+  .history h2{font-size:19px;margin:0 0 8px}
+  .hrow{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--rule);font-size:14px}
+  .hrow .t{color:var(--muted);font-size:12.5px;min-width:92px;direction:ltr;text-align:right}
+  .hrow .d{flex:1}
+  .hrow .r{font-size:13px}
+  .r.done{color:var(--ok)} .r.failed,.r.expired{color:var(--bad)} .r.pending{color:var(--warn)}
+
+  /* ===== חלון ===== */
+  .modal-bg{position:fixed;inset:0;background:rgba(34,37,44,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .modal-bg.show{display:flex}
+  .modal{background:var(--paper2);border-top:4px solid var(--gold);border-radius:4px;width:420px;max-width:100%;padding:22px 22px 18px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+  .modal h3{margin:0 0 4px;font-size:19px}
+  .modal .who{color:var(--muted);font-size:14px;margin-bottom:16px}
+  .modal .row{display:flex;gap:10px;justify-content:flex-start;margin-top:6px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#f3ead6;padding:10px 18px;border-radius:4px;
+         border-right:4px solid var(--gold);font-size:14px;display:none;z-index:20;max-width:90%}
+  .toast.show{display:block}
+
+  @media (max-width:760px){
+    .status-strip{grid-template-columns:1fr 1fr}
+    .cell:nth-child(2){border-left:0}
+    .cell:nth-child(1),.cell:nth-child(2){border-bottom:1px solid var(--rule)}
+    .hide-sm{display:none}
+    .ledger-head input.search{width:100%;order:5}
+    .actions .btn{margin:2px 0 2px 4px}
+    .hdr-station{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand"><img src="../assets/icon-180.png" alt=""> PrintClick <small>ניהול עמדה מרחוק</small></div>
+    <div class="spacer"></div>
+    <div class="hdr-station" id="hdrStation"></div>
+    <button class="link-btn" id="logoutBtn" style="display:none">יציאה</button>
+  </div>
+</header>
+
+<!-- ===================== כניסה ===================== -->
+<main class="wrap" id="loginView">
+  <form class="login" id="loginForm" autocomplete="on">
+    <h1>כניסה לניהול העמדה</h1>
+    <p class="sub">שם המשתמש והסיסמה נקבעים בחלון הניהול של העמדה: משתמשים ויתרה &gt; ניהול מרחוק מהאתר.</p>
+    <label for="code">שם משתמש</label>
+    <input type="text" id="code" autocomplete="username" required>
+    <label for="pw">סיסמה</label>
+    <input type="password" id="pw" class="ltr" autocomplete="current-password" required>
+    <button class="btn full" type="submit" id="loginBtn">כניסה</button>
+    <div class="err" id="loginErr"></div>
+    <div class="hint">שינויים שעושים כאן מגיעים לעמדה תוך דקה, כשהיא דולקת ומחוברת. אם היא כבויה - הם ממתינים ומתבצעים כשהיא עולה.</div>
+  </form>
+</main>
+
+<!-- ===================== לוח הניהול ===================== -->
+<main class="wrap" id="appView" style="display:none">
+  <div class="status-strip">
+    <div class="cell"><div class="k">העמדה</div><div class="v" id="stConn">—</div><div class="s" id="stSeen"></div></div>
+    <div class="cell"><div class="k">מה קורה עכשיו</div><div class="v" id="stSession">—</div><div class="s" id="stSessionSub"></div></div>
+    <div class="cell"><div class="k">מדפסת</div><div class="v" id="stPrinter">—</div><div class="s" id="stPrinterSub"></div></div>
+    <div class="cell"><div class="k">משתמשים מקומיים</div><div class="v" id="stUsers">—</div><div class="s" id="stBalance"></div></div>
+  </div>
+  <p class="stale" id="stale"></p>
+
+  <div class="ledger-head">
+    <h2>משתמשים ויתרות</h2>
+    <span class="count" id="usersCount"></span>
+    <div class="spacer"></div>
+    <input type="text" class="search" id="search" placeholder="חיפוש לפי שם, שם משתמש, ת.ז או טלפון">
+    <button class="btn" id="addUserBtn">+ משתמש חדש</button>
+  </div>
+
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>שם משתמש</th><th>שם</th><th class="hide-sm">ת.ז</th><th class="hide-sm">טלפון</th><th>יתרה (₪)</th><th>מצב</th><th></th>
+      </tr>
+    </thead>
+    <tbody id="usersBody"></tbody>
+  </table>
+  </div>
+  <div class="more" id="moreWrap" style="display:none"><button class="btn ghost small" id="moreBtn">הצג עוד</button></div>
+
+  <section class="history">
+    <h2>פעולות אחרונות</h2>
+    <div id="historyList"></div>
+  </section>
+</main>
+
+<!-- ===================== חלון פעולה ===================== -->
+<div class="modal-bg" id="modalBg">
+  <form class="modal" id="modalForm">
+    <h3 id="mTitle"></h3>
+    <div class="who" id="mWho"></div>
+    <div id="mBody"></div>
+    <div class="err" id="mErr"></div>
+    <div class="row">
+      <button class="btn" type="submit" id="mOk">אישור</button>
+      <button class="btn ghost" type="button" id="mCancel">ביטול</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  // אותו שרת שהעמדות כבר פונות אליו (רישיון, צ'אט) - בלי כתובת חדשה לסינון
+  const API = "https://olofgnxeemsvzllwtdag.supabase.co/rest/v1/rpc/";
+  const KEY = "sb_publishable_ybVkhXxMXbXzZgc5MIQwGA_PEfB9LeW";
+  const REFRESH_MS = 20000;
+  const PAGE = 150;
+
+  const $ = id => document.getElementById(id);
+  let token = sessionStorage.getItem("pc_ra_token") || "";
+  let data = null;          // התשובה האחרונה מהשרת
+  let shown = PAGE;
+  let timer = null;
+
+  // ---------- שרת ----------
+  async function rpc(name, body) {
+    const r = await fetch(API + name, {
+      method: "POST",
+      headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    if (!r.ok) throw new Error("server " + r.status);
+    return r.json();
+  }
+
+  // ---------- עזר ----------
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const money = n => (Number(n) || 0).toLocaleString("he-IL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function fmtTime(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    const today = new Date();
+    const t = d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
+    if (d.toDateString() === today.toDateString()) return "היום " + t;
+    return d.toLocaleDateString("he-IL", { day: "2-digit", month: "2-digit" }) + " " + t;
+  }
+  function ago(iso, nowIso) {
+    if (!iso) return null;
+    const ms = new Date(nowIso || Date.now()) - new Date(iso);
+    return Math.max(0, ms / 60000);
+  }
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove("show"), 3500);
+  }
+
+  // ---------- כניסה ----------
+  $("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    $("loginErr").textContent = "";
+    $("loginBtn").disabled = true;
+    try {
+      const res = await rpc("ra_login", { p_code: $("code").value.trim(), p_password: $("pw").value });
+      if (res.token) {
+        token = res.token;
+        sessionStorage.setItem("pc_ra_token", token);
+        try { localStorage.setItem("pc_ra_code", $("code").value.trim()); } catch {}
+        $("pw").value = "";
+        await enterApp();
+      } else if (res.error === "locked") {
+        const until = new Date(res.until).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
+        $("loginErr").textContent = "יותר מדי ניסיונות שגויים. אפשר לנסות שוב אחרי " + until + ".";
+      } else {
+        $("loginErr").textContent = "שם המשתמש או הסיסמה שגויים, או שניהול מרחוק לא הופעל בעמדה.";
+      }
+    } catch {
+      $("loginErr").textContent = "אין חיבור לשרת. בדוק את החיבור לאינטרנט ונסה שוב.";
+    } finally {
+      $("loginBtn").disabled = false;
+    }
+  });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    try { await rpc("ra_logout", { p_token: token }); } catch {}
+    logout();
+  });
+
+  function logout(msg) {
+    token = "";
+    sessionStorage.removeItem("pc_ra_token");
+    clearInterval(timer);
+    data = null;
+    $("appView").style.display = "none";
+    $("loginView").style.display = "";
+    $("logoutBtn").style.display = "none";
+    $("hdrStation").textContent = "";
+    if (msg) $("loginErr").textContent = msg;
+  }
+
+  async function enterApp() {
+    $("loginView").style.display = "none";
+    $("appView").style.display = "";
+    $("logoutBtn").style.display = "";
+    await refresh();
+    clearInterval(timer);
+    timer = setInterval(refresh, REFRESH_MS);
+  }
+
+  // ---------- טעינה ----------
+  async function refresh() {
+    try {
+      const res = await rpc("ra_get", { p_token: token });
+      if (res.error === "session") { logout("החיבור פג. היכנס שוב."); return; }
+      data = res;
+      render();
+    } catch {
+      $("stale").textContent = "אין חיבור לשרת - מנסה שוב...";
+    }
+  }
+
+  function pendingByUser() {
+    const map = {};
+    for (const c of (data?.commands || [])) {
+      if (c.status !== "pending") continue;
+      const u = c.payload?.username;
+      if (!u) continue;
+      (map[u] = map[u] || []).push(c);
+    }
+    return map;
+  }
+
+  function render() {
+    const s = data.snapshot || {};
+    $("hdrStation").textContent = data.station || "";
+
+    // מחוברת?
+    const seenMin = ago(data.last_seen, data.now);
+    if (seenMin === null) {
+      $("stConn").innerHTML = '<span class="dot warn"></span>ממתין לעמדה';
+      $("stSeen").textContent = "העמדה עוד לא התחברה מאז ההפעלה";
+    } else if (seenMin < 3) {
+      $("stConn").innerHTML = '<span class="dot ok"></span>מחוברת';
+      $("stSeen").textContent = (s.computer ? "מחשב " + s.computer + " · " : "") + (s.version ? "גרסה " + s.version : "");
+    } else {
+      $("stConn").innerHTML = '<span class="dot bad"></span>לא מחוברת';
+      $("stSeen").textContent = "נראתה לאחרונה " + fmtTime(data.last_seen);
+    }
+
+    // מה קורה עכשיו
+    if (s.session) {
+      $("stSession").textContent = "בשימוש";
+      $("stSessionSub").textContent = (s.session.name || "") + (s.session.minutes != null ? " · " + s.session.minutes + " דק'" : "");
+    } else {
+      $("stSession").textContent = s.version ? "פנויה" : "—";
+      $("stSessionSub").textContent = "";
+    }
+
+    // מדפסת
+    const p = s.printer || {};
+    const stateText = { Ok: "תקינה", NoPaper: "נגמר הנייר", DoorOpen: "מכסה פתוח", Jammed: "נייר תקוע", Error: "תקלה", NotSupported: "לא מדווחת מצב" }[p.state] || (p.name ? "לא נבדקה עדיין" : "לא נבחרה");
+    const dotCls = p.state === "Ok" ? "ok" : (["NoPaper","DoorOpen","Jammed","Error"].includes(p.state) ? "bad" : "warn");
+    $("stPrinter").innerHTML = '<span class="dot ' + dotCls + '"></span>' + esc(stateText);
+    $("stPrinterSub").textContent = (p.name || "") + (p.at ? " · נבדקה " + fmtTime(p.at) : "");
+
+    // משתמשים
+    const users = s.users || [];
+    $("stUsers").textContent = users.length.toLocaleString("he-IL");
+    $("stBalance").textContent = "סך היתרות " + money(s.total_balance) + " ₪";
+
+    $("stale").textContent = data.snapshot_at ? "הנתונים מהעמדה עודכנו " + fmtTime(data.snapshot_at) + ". הדף מתרענן לבד." : "";
+
+    renderUsers();
+    renderHistory();
+  }
+
+  function matches(u, q) {
+    if (!q) return true;
+    return [u.u, u.n, u.id, u.ph].some(x => String(x || "").toLowerCase().includes(q));
+  }
+
+  function renderUsers() {
+    const users = data?.snapshot?.users || [];
+    const q = $("search").value.trim().toLowerCase();
+    const list = users.filter(u => matches(u, q));
+    const pend = pendingByUser();
+    $("usersCount").textContent = q ? list.length + " מתוך " + users.length : "";
+
+    const body = $("usersBody");
+    if (list.length === 0) {
+      body.innerHTML = '<tr><td colspan="7" class="empty">' + (users.length ? "לא נמצאו משתמשים מתאימים." : "אין עדיין נתונים מהעמדה.") + "</td></tr>";
+      $("moreWrap").style.display = "none";
+      return;
+    }
+
+    const rows = list.slice(0, shown).map(u => {
+      const tags = [];
+      if (u.bl) tags.push('<span class="tag blocked">חסום</span>');
+      if (u.f) tags.push('<span class="tag free">חינמי</span>');
+      if (pend[u.u]) tags.push('<span class="tag pending">' + pend[u.u].length + " ממתין לעמדה</span>");
+      return "<tr>" +
+        "<td class='idc'>" + esc(u.u) + "</td>" +
+        "<td>" + esc(u.n) + "</td>" +
+        "<td class='idc hide-sm'>" + esc(u.id) + "</td>" +
+        "<td class='idc hide-sm'>" + esc(u.ph) + "</td>" +
+        "<td class='num'>" + money(u.b) + "</td>" +
+        "<td>" + tags.join("") + "</td>" +
+        "<td class='actions'>" +
+          "<button class='btn small' data-act='bal' data-u='" + esc(u.u) + "'>יתרה</button>" +
+          "<button class='btn ghost small' data-act='block' data-u='" + esc(u.u) + "'>" + (u.bl ? "שחרר" : "חסום") + "</button>" +
+          "<button class='btn ghost small' data-act='pw' data-u='" + esc(u.u) + "'>סיסמה</button>" +
+        "</td></tr>";
+    });
+    body.innerHTML = rows.join("");
+    $("moreWrap").style.display = list.length > shown ? "" : "none";
+  }
+
+  const KIND_TEXT = {
+    add_balance: c => (c.payload.amount > 0 ? "הוספת " : "הורדת ") + money(Math.abs(c.payload.amount)) + " ₪ ל-" + c.payload.username,
+    add_user: c => "משתמש חדש: " + c.payload.username + (c.payload.display_name ? " (" + c.payload.display_name + ")" : ""),
+    set_blocked: c => (c.payload.blocked ? "חסימת " : "שחרור ") + c.payload.username,
+    reset_password: c => "סיסמה חדשה ל-" + c.payload.username
+  };
+  const STATUS_TEXT = { pending: "ממתין לעמדה", done: "בוצע", failed: "נכשל", expired: "פג תוקף" };
+
+  function renderHistory() {
+    const list = data?.commands || [];
+    const el = $("historyList");
+    if (list.length === 0) { el.innerHTML = '<div class="empty">עוד לא נשלחו פעולות.</div>'; return; }
+    el.innerHTML = list.map(c => {
+      const desc = (KIND_TEXT[c.kind] || (() => c.kind))(c);
+      const res = c.status === "pending" ? STATUS_TEXT.pending : (STATUS_TEXT[c.status] || c.status) + (c.result ? " · " + c.result : "");
+      return '<div class="hrow"><span class="t">' + esc(fmtTime(c.created_at)) + '</span><span class="d">' + esc(desc) +
+             '</span><span class="r ' + esc(c.status) + '">' + esc(res) + "</span></div>";
+    }).join("");
+  }
+
+  $("search").addEventListener("input", () => { shown = PAGE; renderUsers(); });
+  $("moreBtn").addEventListener("click", () => { shown += PAGE; renderUsers(); });
+
+  // ---------- חלונות פעולה ----------
+  let modalSubmit = null;
+
+  function openModal(title, who, html, onSubmit, okText) {
+    $("mTitle").textContent = title;
+    $("mWho").textContent = who || "";
+    $("mBody").innerHTML = html;
+    $("mErr").textContent = "";
+    $("mOk").textContent = okText || "אישור";
+    $("mOk").disabled = false;
+    modalSubmit = onSubmit;
+    $("modalBg").classList.add("show");
+    const first = $("mBody").querySelector("input");
+    if (first) setTimeout(() => first.focus(), 30);
+  }
+  function closeModal() { $("modalBg").classList.remove("show"); modalSubmit = null; }
+  $("mCancel").addEventListener("click", closeModal);
+  $("modalBg").addEventListener("click", e => { if (e.target === $("modalBg")) closeModal(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+  $("modalForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!modalSubmit) return;
+    $("mErr").textContent = "";
+    $("mOk").disabled = true;
+    try {
+      const err = await modalSubmit();
+      if (err) { $("mErr").textContent = err; return; }
+      closeModal();
+      toast("נשלח לעמדה. יתבצע תוך דקה.");
+      await refresh();
+    } catch {
+      $("mErr").textContent = "אין חיבור לשרת. נסה שוב.";
+    } finally {
+      $("mOk").disabled = false;
+    }
+  });
+
+  const ERR = {
+    session: "החיבור פג - היכנס שוב.",
+    bad_amount: "סכום לא תקין (עד 5,000 ₪).",
+    bad_password: "סיסמה לא תקינה.",
+    bad_username: "שם משתמש לא תקין.",
+    too_many_pending: "יש יותר מדי פעולות שממתינות לעמדה. חכה שהעמדה תתחבר."
+  };
+  async function send(kind, payload) {
+    const res = await rpc("ra_command", { p_token: token, p_kind: kind, p_payload: payload });
+    if (res.error === "session") { closeModal(); logout(ERR.session); return null; }
+    if (res.error) return ERR[res.error] || ("שגיאה: " + res.error);
+    return null;
+  }
+
+  function findUser(u) { return (data?.snapshot?.users || []).find(x => x.u === u); }
+  const who = u => u.u + (u.n ? " · " + u.n : "") + " · יתרה " + money(u.b) + " ₪";
+
+  $("usersBody").addEventListener("click", e => {
+    const b = e.target.closest("button[data-act]");
+    if (!b) return;
+    const u = findUser(b.dataset.u);
+    if (!u) return;
+
+    if (b.dataset.act === "bal") {
+      openModal("עדכון יתרה", who(u),
+        '<label for="fAmount">סכום להוספה (₪). להורדה - סכום שלילי, למשל ‎-5</label>' +
+        '<input type="number" id="fAmount" step="0.5" class="ltr" required>' +
+        '<label for="fNote">הערה (לא חובה)</label><input type="text" id="fNote" maxlength="200">',
+        async () => {
+          const amount = Number($("fAmount").value);
+          if (!amount) return "כתוב סכום.";
+          if (u.b + amount < 0) return "אי אפשר להוריד יותר מהיתרה.";
+          return send("add_balance", { username: u.u, amount, note: $("fNote").value.trim() });
+        }, "שלח לעמדה");
+    }
+    else if (b.dataset.act === "block") {
+      const block = !u.bl;
+      openModal(block ? "חסימת משתמש" : "שחרור מחסימה", who(u),
+        "<p style='margin:0 0 8px'>" + (block
+          ? "המשתמש לא יוכל להיכנס לעמדה. היתרה שלו נשמרת. אם הוא מחובר עכשיו - החסימה תחול מהכניסה הבאה."
+          : "המשתמש יוכל להיכנס לעמדה שוב.") + "</p>",
+        () => send("set_blocked", { username: u.u, blocked: block }),
+        block ? "חסום" : "שחרר");
+    }
+    else if (b.dataset.act === "pw") {
+      openModal("סיסמה חדשה", who(u),
+        '<label for="fPw">הסיסמה החדשה</label><input type="text" id="fPw" class="ltr" maxlength="50" required autocomplete="off">',
+        () => {
+          const pw = $("fPw").value.trim();
+          if (!pw) return "כתוב סיסמה.";
+          return send("reset_password", { username: u.u, password: pw });
+        }, "שלח לעמדה");
+    }
+  });
+
+  $("addUserBtn").addEventListener("click", () => {
+    openModal("משתמש חדש", "המשתמש יתווסף לעמדה עם פרופיל התשלום הרגיל.",
+      '<div class="two">' +
+        '<div><label for="nU">שם משתמש *</label><input type="text" id="nU" class="ltr" maxlength="100" required></div>' +
+        '<div><label for="nP">סיסמה *</label><input type="text" id="nP" class="ltr" maxlength="50" required autocomplete="off"></div>' +
+      "</div>" +
+      '<label for="nN">שם</label><input type="text" id="nN" maxlength="100">' +
+      '<div class="two">' +
+        '<div><label for="nId">ת.ז</label><input type="text" id="nId" class="ltr" maxlength="20"></div>' +
+        '<div><label for="nPh">טלפון</label><input type="tel" id="nPh" class="ltr" maxlength="30"></div>' +
+      "</div>" +
+      '<label for="nB">יתרה התחלתית (₪)</label><input type="number" id="nB" class="ltr" min="0" step="0.5" value="0">',
+      () => {
+        const username = $("nU").value.trim();
+        const password = $("nP").value.trim();
+        if (!username || !password) return "חובה שם משתמש וסיסמה.";
+        if (findUser(username)) return "שם המשתמש כבר קיים בעמדה.";
+        return send("add_user", {
+          username, password,
+          display_name: $("nN").value.trim(),
+          personal_id: $("nId").value.trim(),
+          phone: $("nPh").value.trim(),
+          balance: Number($("nB").value) || 0
+        });
+      }, "הוסף");
+  });
+
+  // ---------- התחלה ----------
+  try { const c = localStorage.getItem("pc_ra_code"); if (c) $("code").value = c; } catch {}
+  if (token) enterApp();
+})();
+</script>
+</body>
+</html>
