@@ -14,21 +14,22 @@
     --paper:#f5efe3; --paper2:#fbf8f1; --ink:#22252c; --ink2:#4a4f5a; --muted:#857d6e;
     --rule:#d9cdb5; --gold:#b98317; --gold2:#e9c46a; --goldbg:#f7ead0;
     --ok:#2f7a4a; --okbg:#e3f1e6; --warn:#a4630c; --warnbg:#fbecd2; --bad:#a83232; --badbg:#f6dfdc;
+    --side:#2a2d35; --side2:#353943;
   }
   *{box-sizing:border-box}
   html,body{margin:0}
   body{font-family:Heebo,"Segoe UI",Arial,sans-serif;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.5}
-  button,input{font:inherit}
+  button,input,select,textarea{font:inherit}
   .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
 
   /* ===== כותרת ===== */
   header{background:var(--ink);color:#f3ead6;border-bottom:3px solid var(--gold)}
-  header .wrap{display:flex;align-items:center;gap:14px;min-height:62px}
+  header .bar{display:flex;align-items:center;gap:14px;min-height:58px;padding:0 18px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.3px}
   .brand img{width:30px;height:30px;border-radius:6px}
   .brand small{font-weight:500;color:var(--gold2);font-size:14px}
   header .spacer{flex:1}
-  .hdr-station{color:#e8dcc1;font-size:15px}
+  .hdr-station{color:#e8dcc1;font-size:15px;display:flex;align-items:center;gap:6px}
   .link-btn{background:none;border:1px solid #5b5f69;color:#e8dcc1;border-radius:6px;padding:5px 12px;cursor:pointer}
   .link-btn:hover{border-color:var(--gold2);color:#fff}
 
@@ -38,37 +39,70 @@
   .login h1{margin:0 0 4px;font-size:24px}
   .login p.sub{margin:0 0 22px;color:var(--muted);font-size:14px}
   label{display:block;font-weight:500;margin:0 0 4px;font-size:14px;color:var(--ink2)}
-  input[type=text],input[type=password],input[type=number],input[type=tel]{
-    width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:4px;background:#fff;color:var(--ink);margin-bottom:14px}
-  input:focus{outline:2px solid var(--gold2);border-color:var(--gold)}
-  input.ltr{direction:ltr;text-align:left}
-  .btn{background:var(--gold);color:#fff;border:0;border-radius:4px;padding:10px 18px;font-weight:700;cursor:pointer}
+  input[type=text],input[type=password],input[type=number],input[type=tel],input[type=email],input[type=time],select,textarea{
+    width:100%;padding:9px 11px;border:1px solid var(--rule);border-radius:4px;background:#fff;color:var(--ink);margin-bottom:14px}
+  textarea{resize:vertical;min-height:90px}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--gold2);border-color:var(--gold)}
+  .ltr{direction:ltr;text-align:left}
+  .chk{display:flex;align-items:center;gap:8px;font-weight:400;font-size:15px;color:var(--ink);margin:0 0 12px;cursor:pointer}
+  .chk input{width:17px;height:17px;accent-color:var(--gold);margin:0}
+  .btn{background:var(--gold);color:#fff;border:0;border-radius:4px;padding:9px 18px;font-weight:700;cursor:pointer;white-space:nowrap}
   .btn:hover{background:#a37213}
   .btn:disabled{opacity:.55;cursor:default}
   .btn.full{width:100%}
   .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule)}
   .btn.ghost:hover{border-color:var(--gold);background:var(--goldbg)}
-  .btn.small{padding:5px 10px;font-size:13px;font-weight:500}
+  .btn.danger{background:transparent;color:var(--bad);border:1px solid #e3b9b4}
+  .btn.danger:hover{background:var(--badbg)}
+  .btn.dark{background:var(--ink)} .btn.dark:hover{background:#000}
+  .btn.small{padding:4px 10px;font-size:13px;font-weight:500}
   .err{color:var(--bad);font-size:14px;min-height:20px;margin-top:10px}
   .hint{font-size:13px;color:var(--muted);margin-top:16px;border-top:1px dashed var(--rule);padding-top:12px}
 
+  /* ===== מבנה: כרטיסיות צד ===== */
+  .shell{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 61px)}
+  .shell > *{min-width:0}
+  aside{background:var(--side);color:#d9d2c3;padding:14px 0 20px;position:sticky;top:0;height:calc(100vh - 61px);overflow-y:auto}
+  .station-box{padding:4px 18px 14px;border-bottom:1px solid #3c404a;margin-bottom:8px}
+  .station-box .nm{color:#fff;font-weight:700;font-size:16px;line-height:1.3}
+  .station-box .st{font-size:13px;color:#b9b2a3;margin-top:3px}
+  nav a{display:flex;align-items:center;gap:11px;padding:10px 18px;color:#d9d2c3;text-decoration:none;font-size:15px;
+        border-right:3px solid transparent;cursor:pointer;user-select:none}
+  nav a:hover{background:var(--side2);color:#fff}
+  nav a.on{background:#3b3f49;color:#fff;border-right-color:var(--gold2);font-weight:700}
+  nav a svg{width:18px;height:18px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+  nav a .badge{margin-right:auto;background:var(--gold);color:#fff;font-size:11.5px;border-radius:9px;padding:0 7px;font-weight:700}
+  nav .sep{height:1px;background:#3c404a;margin:8px 18px}
+  .content{padding:24px 28px 50px;min-width:0}
+  .page{display:none;max-width:1000px}
+  .page.on{display:block}
+  .page-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+  .page-head h1{margin:0;font-size:25px;line-height:1.2}
+  .page-head .sub{color:var(--muted);font-size:14px;flex-basis:100%;margin-top:2px}
+  .page-head .spacer{flex:1}
+  .card{background:var(--paper2);border:1px solid var(--rule);border-radius:4px;padding:18px 20px;margin-bottom:16px}
+  .card h2{margin:0 0 4px;font-size:18px}
+  .card .desc{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+  .notice{background:var(--warnbg);border:1px solid #efd3a4;color:#6d4608;border-radius:4px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+  .notice.info{background:#e9eef6;border-color:#c9d5e8;color:#2f4f7a}
+  .pending-note{display:inline-block;font-size:13px;color:var(--warn);background:var(--warnbg);border-radius:10px;padding:1px 10px}
+
   /* ===== מצב העמדה ===== */
-  .status-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:22px 0 8px;border:1px solid var(--rule);background:var(--paper2)}
+  .status-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0 0 8px;border:1px solid var(--rule);background:var(--paper2)}
   .cell{padding:14px 16px;border-left:1px solid var(--rule)}
   .cell:last-child{border-left:0}
-  .cell .k{font-size:12.5px;color:var(--muted);text-transform:none;margin-bottom:2px}
+  .cell .k{font-size:12.5px;color:var(--muted);margin-bottom:2px}
   .cell .v{font-size:18px;font-weight:700}
   .cell .s{font-size:13px;color:var(--ink2)}
-  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px;vertical-align:middle}
-  .dot.ok{background:var(--ok)} .dot.bad{background:var(--bad)} .dot.warn{background:var(--warn)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px;vertical-align:middle;flex:0 0 9px}
+  .dot.ok{background:#3fa463} .dot.bad{background:#d44c4c} .dot.warn{background:#d9952a}
   .stale{font-size:13px;color:var(--muted);margin:0 0 18px}
 
-  /* ===== פנקס המשתמשים ===== */
-  .ledger-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:18px 0 10px}
-  .ledger-head h2{margin:0;font-size:21px}
-  .ledger-head .count{color:var(--muted);font-size:14px}
-  .ledger-head .spacer{flex:1}
-  .ledger-head input.search{width:280px;max-width:100%;margin:0}
+  /* ===== טבלאות ===== */
+  .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+  .tools .search{width:300px;max-width:100%;margin:0}
+  .tools .count{color:var(--muted);font-size:14px}
+  .tools .spacer{flex:1}
   .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
   table{width:100%;border-collapse:collapse;background:var(--paper2);border:1px solid var(--rule)}
   th{font-size:12.5px;color:var(--muted);font-weight:500;text-align:right;padding:9px 10px;border-bottom:2px solid var(--ink);background:#efe6d3}
@@ -76,27 +110,21 @@
   th[data-sort]:hover{color:var(--ink)}
   th[data-sort] .arr{display:inline-block;width:12px;margin-right:3px;color:var(--gold);font-size:11px}
   th.sorted{color:var(--ink);font-weight:700}
-  td{padding:9px 10px;border-bottom:1px solid #e8dfcc;vertical-align:middle}
+  td{padding:8px 10px;border-bottom:1px solid #e8dfcc;vertical-align:middle}
   tr:hover td{background:#fffdf7}
   td.num{font-variant-numeric:tabular-nums;direction:ltr;text-align:right;font-weight:700}
   td.idc{direction:ltr;text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}
+  td.mut{color:var(--muted);font-size:13.5px}
   .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;margin-left:4px;white-space:nowrap}
   .tag.blocked{background:var(--badbg);color:var(--bad)}
   .tag.free{background:var(--okbg);color:var(--ok)}
   .tag.pending{background:var(--warnbg);color:var(--warn)}
+  .tag.pf{background:#e9eef6;color:#2f4f7a}
+  .tag.off{background:#ece7dc;color:var(--muted)}
   .actions{white-space:nowrap}
   .actions .btn{margin-left:4px}
   .empty{padding:28px;text-align:center;color:var(--muted)}
   .more{text-align:center;margin:10px 0}
-
-  /* ===== פעולות אחרונות ===== */
-  .history{margin:28px 0 40px}
-  .history h2{font-size:19px;margin:0 0 8px}
-  .hrow{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--rule);font-size:14px}
-  .hrow .t{color:var(--muted);font-size:12.5px;min-width:92px;direction:ltr;text-align:right}
-  .hrow .d{flex:1}
-  .hrow .r{font-size:13px}
-  .r.done{color:var(--ok)} .r.failed,.r.expired{color:var(--bad)} .r.pending{color:var(--warn)}
 
   /* ===== הכנסות ===== */
   .income{margin:4px 0 22px;border:1px solid var(--rule);background:var(--paper2)}
@@ -110,10 +138,65 @@
   .income-grid .v{font-size:22px;font-variant-numeric:tabular-nums}
   .income-grid .s{line-height:1.6}
   .bars{display:flex;align-items:flex-end;gap:3px;height:62px;margin-top:6px;direction:ltr}
-  .bars .b{flex:1;background:var(--gold2);min-height:2px;border-radius:2px 2px 0 0;position:relative}
+  .bars .b{flex:1;background:var(--gold2);min-height:2px;border-radius:2px 2px 0 0}
   .bars .b.today{background:var(--gold)}
   .bars .b:hover{background:var(--ink2)}
   .bars-axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);direction:ltr;margin-top:3px}
+
+  /* ===== מחירים ===== */
+  .prof-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .prof{background:var(--paper2);border:1px solid var(--rule);border-radius:4px;padding:16px 18px 14px;position:relative}
+  .prof.def{border-color:var(--gold);box-shadow:inset 0 3px 0 var(--gold)}
+  .prof .top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .prof .top .tag{flex:0 0 auto}
+  .prof .top input{margin:0;font-weight:700}
+  .prof .row3{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+  .prof .foot{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .prof .foot .spacer{flex:1}
+  .prof .users{font-size:12.5px;color:var(--muted)}
+  .money-in{position:relative}
+  .money-in input{padding-left:28px}
+  .money-in::after{content:"₪";position:absolute;left:10px;top:9px;color:var(--muted);pointer-events:none}
+
+  /* ===== תזמון ===== */
+  .rule{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-bottom:1px dashed var(--rule)}
+  .rule:last-child{border-bottom:0}
+  .rule input[type=time]{width:120px;margin:0;direction:ltr}
+  .rule .to{color:var(--muted)}
+  .days{display:flex;gap:4px}
+  .day{width:34px;height:34px;border-radius:50%;border:1px solid var(--rule);background:#fff;color:var(--ink2);cursor:pointer;font-weight:700;font-size:14px;padding:0}
+  .day.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .pill{border:1px solid var(--rule);background:#fff;border-radius:14px;padding:4px 12px;cursor:pointer;font-size:13px;color:var(--muted)}
+  .pill.on{background:var(--okbg);border-color:#b9dcc4;color:var(--ok);font-weight:700}
+  .rule .spacer{flex:1}
+
+  /* ===== הודעות ===== */
+  .ad{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px dashed var(--rule)}
+  .ad:last-child{border-bottom:0}
+  .ad .body{flex:1;min-width:0}
+  .ad .t{font-weight:700}
+  .ad .x{color:var(--ink2);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:66px;overflow:hidden}
+  .ad .m{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .ad .kindic{width:38px;height:38px;border-radius:6px;background:var(--goldbg);color:#8a5f0c;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:0 0 38px}
+
+  /* ===== הגדרות ===== */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  .field-hint{font-size:12.5px;color:var(--muted);margin:-10px 0 14px}
+  .save-row{display:flex;gap:10px;align-items:center;margin-top:4px}
+
+  /* ===== פעולות ===== */
+  .act-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .act{background:var(--paper2);border:1px solid var(--rule);border-radius:4px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+  .act h3{margin:0;font-size:16.5px}
+  .act p{margin:0 0 8px;color:var(--muted);font-size:13.5px;flex:1}
+  .act .btn{align-self:flex-start}
+
+  /* ===== יומן פקודות ===== */
+  .hrow{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--rule);font-size:14px}
+  .hrow .t{color:var(--muted);font-size:12.5px;min-width:92px;direction:ltr;text-align:right}
+  .hrow .d{flex:1}
+  .hrow .r{font-size:13px;max-width:45%}
+  .r.done{color:var(--ok)} .r.failed,.r.expired{color:var(--bad)} .r.pending{color:var(--warn)}
 
   /* ===== היסטוריית שימוש ===== */
   .modal.wide{width:760px;max-height:88vh;display:flex;flex-direction:column}
@@ -130,35 +213,51 @@
   /* ===== חלון ===== */
   .modal-bg{position:fixed;inset:0;background:rgba(34,37,44,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
   .modal-bg.show{display:flex}
-  .modal{background:var(--paper2);border-top:4px solid var(--gold);border-radius:4px;width:420px;max-width:100%;padding:22px 22px 18px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+  .modal{background:var(--paper2);border-top:4px solid var(--gold);border-radius:4px;width:440px;max-width:100%;max-height:92vh;overflow-y:auto;
+         padding:22px 22px 18px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
   .modal h3{margin:0 0 4px;font-size:19px}
   .modal .who{color:var(--muted);font-size:14px;margin-bottom:16px}
-  .modal .row{display:flex;gap:10px;justify-content:flex-start;margin-top:6px}
+  .modal .row{display:flex;gap:10px;justify-content:flex-start;margin-top:6px;align-items:center}
+  .modal .row .spacer{flex:1}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 
   .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#f3ead6;padding:10px 18px;border-radius:4px;
          border-right:4px solid var(--gold);font-size:14px;display:none;z-index:20;max-width:90%}
   .toast.show{display:block}
 
+  @media (max-width:860px){
+    .shell{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-content:start}
+    aside{position:sticky;top:0;height:auto;padding:0;z-index:5;overflow:visible}
+    .station-box{display:none}
+    nav{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    nav::-webkit-scrollbar{display:none}
+    nav a{padding:11px 13px;border-right:0;border-bottom:3px solid transparent;white-space:nowrap;font-size:14px}
+    nav a.on{border-bottom-color:var(--gold2)}
+    nav a svg{display:none}
+    nav .sep{display:none}
+    .content{padding:18px 14px 40px}
+    .form-grid{grid-template-columns:1fr}
+  }
   @media (max-width:760px){
     .status-strip{grid-template-columns:1fr 1fr}
+    .status-strip .cell:nth-child(2){border-left:0}
+    .status-strip .cell:nth-child(1),.status-strip .cell:nth-child(2){border-bottom:1px solid var(--rule)}
     .income-grid{grid-template-columns:1fr 1fr 1fr}
     .income-grid .cell:nth-child(3){border-left:0}
     .income-grid .cell:last-child{grid-column:1 / -1;border-top:1px solid var(--rule)}
     .income-grid .v{font-size:17px}
-    .cell:nth-child(2){border-left:0}
-    .cell:nth-child(1),.cell:nth-child(2){border-bottom:1px solid var(--rule)}
     .hide-sm{display:none}
-    .ledger-head input.search{width:100%;order:5}
+    .tools .search{width:100%;order:5}
     .actions .btn{margin:2px 0 2px 4px}
     .hdr-station{display:none}
+    .brand small{display:none}
   }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="wrap">
+  <div class="bar">
     <div class="brand"><img src="../assets/icon-180.png" alt=""> PrintClick <small>ניהול עמדה מרחוק</small></div>
     <div class="spacer"></div>
     <div class="hdr-station" id="hdrStation"></div>
@@ -182,56 +281,237 @@
 </main>
 
 <!-- ===================== לוח הניהול ===================== -->
-<main class="wrap" id="appView" style="display:none">
-  <div class="status-strip">
-    <div class="cell"><div class="k">העמדה</div><div class="v" id="stConn">—</div><div class="s" id="stSeen"></div></div>
-    <div class="cell"><div class="k">מה קורה עכשיו</div><div class="v" id="stSession">—</div><div class="s" id="stSessionSub"></div></div>
-    <div class="cell"><div class="k">מדפסת</div><div class="v" id="stPrinter">—</div><div class="s" id="stPrinterSub"></div></div>
-    <div class="cell"><div class="k">משתמשים מקומיים</div><div class="v" id="stUsers">—</div><div class="s" id="stBalance"></div></div>
-  </div>
-  <p class="stale" id="stale"></p>
-
-  <section class="income" id="incomeBox" style="display:none">
-    <div class="income-head">
-      <h2>סיכום הכנסות</h2>
-      <span class="note">חיובים על זמן שימוש והדפסות</span>
-      <div class="spacer"></div>
-      <button class="btn ghost small" id="allHistBtn">היסטוריית שימוש</button>
+<div class="shell" id="appView" style="display:none">
+  <aside>
+    <div class="station-box">
+      <div class="nm" id="sideStation">העמדה</div>
+      <div class="st" id="sideConn"></div>
     </div>
-    <div class="income-grid">
-      <div class="cell"><div class="k">היום</div><div class="v" id="incToday">—</div><div class="s" id="incTodaySub"></div></div>
-      <div class="cell"><div class="k">השבוע</div><div class="v" id="incWeek">—</div><div class="s" id="incWeekSub"></div></div>
-      <div class="cell"><div class="k">החודש</div><div class="v" id="incMonth">—</div><div class="s" id="incMonthSub"></div></div>
-      <div class="cell"><div class="k">14 הימים האחרונים</div><div class="bars" id="incBars"></div><div class="bars-axis" id="incAxis"></div></div>
+    <nav id="nav">
+      <a data-page="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>סקירה</a>
+      <a data-page="users"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/></svg>משתמשים<span class="badge" id="badgeUsers" style="display:none"></span></a>
+      <a data-page="nedarim"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>נדרים פלוס</a>
+      <div class="sep"></div>
+      <a data-page="prices"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>מחירים</a>
+      <a data-page="schedule"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>שעות כניסה</a>
+      <a data-page="messages"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>הודעות במסך</a>
+      <a data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>הגדרות</a>
+      <div class="sep"></div>
+      <a data-page="actions"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>פעולות בעמדה</a>
+      <a data-page="log"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>פעולות אחרונות<span class="badge" id="badgePending" style="display:none"></span></a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <div class="notice" id="oldVersion" style="display:none">
+      התוכנה בעמדה בגרסה ישנה, ולכן חלק מהלשוניות לא עובדות עדיין. הן יעבדו אחרי שהעמדה תתעדכן (העדכון האוטומטי רץ בלילה).
     </div>
-  </section>
 
-  <div class="ledger-head">
-    <h2>משתמשים ויתרות</h2>
-    <span class="count" id="usersCount"></span>
-    <div class="spacer"></div>
-    <input type="text" class="search" id="search" placeholder="חיפוש לפי שם, שם משתמש, ת.ז או טלפון">
-    <button class="btn ghost" id="exportBtn" title="שמירת הרשימה לקובץ שנפתח באקסל">ייצוא לאקסל</button>
-    <button class="btn" id="addUserBtn">+ משתמש חדש</button>
-  </div>
+    <!-- ========== סקירה ========== -->
+    <section class="page" id="page-overview">
+      <div class="page-head"><h1>סקירה</h1></div>
+      <div class="status-strip">
+        <div class="cell"><div class="k">העמדה</div><div class="v" id="stConn">—</div><div class="s" id="stSeen"></div></div>
+        <div class="cell"><div class="k">מה קורה עכשיו</div><div class="v" id="stSession">—</div><div class="s" id="stSessionSub"></div></div>
+        <div class="cell"><div class="k">מדפסת</div><div class="v" id="stPrinter">—</div><div class="s" id="stPrinterSub"></div></div>
+        <div class="cell"><div class="k">משתמשים מקומיים</div><div class="v" id="stUsers">—</div><div class="s" id="stBalance"></div></div>
+      </div>
+      <p class="stale" id="stale"></p>
 
-  <div class="table-wrap">
-  <table>
-    <thead>
-      <tr>
-        <th data-sort="u">שם משתמש<span class="arr"></span></th><th data-sort="n">שם<span class="arr"></span></th><th data-sort="id" class="hide-sm">ת.ז<span class="arr"></span></th><th data-sort="ph" class="hide-sm">טלפון<span class="arr"></span></th><th data-sort="b">יתרה (₪)<span class="arr"></span></th><th data-sort="st">מצב<span class="arr"></span></th><th></th>
-      </tr>
-    </thead>
-    <tbody id="usersBody"></tbody>
-  </table>
-  </div>
-  <div class="more" id="moreWrap" style="display:none"><button class="btn ghost small" id="moreBtn">הצג עוד</button></div>
+      <section class="income" id="incomeBox" style="display:none">
+        <div class="income-head">
+          <h2>סיכום הכנסות</h2>
+          <span class="note">חיובים על זמן שימוש והדפסות</span>
+          <div class="spacer"></div>
+          <button class="btn ghost small" id="allHistBtn">היסטוריית שימוש</button>
+        </div>
+        <div class="income-grid">
+          <div class="cell"><div class="k">היום</div><div class="v" id="incToday">—</div><div class="s" id="incTodaySub"></div></div>
+          <div class="cell"><div class="k">השבוע</div><div class="v" id="incWeek">—</div><div class="s" id="incWeekSub"></div></div>
+          <div class="cell"><div class="k">החודש</div><div class="v" id="incMonth">—</div><div class="s" id="incMonthSub"></div></div>
+          <div class="cell"><div class="k">14 הימים האחרונים</div><div class="bars" id="incBars"></div><div class="bars-axis" id="incAxis"></div></div>
+        </div>
+      </section>
+    </section>
 
-  <section class="history">
-    <h2>פעולות אחרונות</h2>
-    <div id="historyList"></div>
-  </section>
-</main>
+    <!-- ========== משתמשים ========== -->
+    <section class="page" id="page-users">
+      <div class="page-head">
+        <h1>משתמשים מקומיים</h1>
+        <div class="spacer"></div>
+        <button class="btn ghost" id="exportBtn" title="שמירת הרשימה לקובץ שנפתח באקסל">ייצוא לאקסל</button>
+        <button class="btn" id="addUserBtn">+ משתמש חדש</button>
+      </div>
+      <div class="tools">
+        <input type="text" class="search" id="search" placeholder="חיפוש לפי שם, שם משתמש, ת.ז או טלפון">
+        <span class="count" id="usersCount"></span>
+      </div>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="u">שם משתמש<span class="arr"></span></th><th data-sort="n">שם<span class="arr"></span></th><th data-sort="id" class="hide-sm">ת.ז<span class="arr"></span></th><th data-sort="ph" class="hide-sm">טלפון<span class="arr"></span></th><th data-sort="b">יתרה (₪)<span class="arr"></span></th><th data-sort="st">מצב<span class="arr"></span></th><th></th>
+          </tr>
+        </thead>
+        <tbody id="usersBody"></tbody>
+      </table>
+      </div>
+      <div class="more" id="moreWrap" style="display:none"><button class="btn ghost small" id="moreBtn">הצג עוד</button></div>
+    </section>
+
+    <!-- ========== נדרים פלוס ========== -->
+    <section class="page" id="page-nedarim">
+      <div class="page-head">
+        <h1>משתמשי נדרים פלוס</h1>
+        <div class="sub">מי שנכנס לעמדה עם נדרים פלוס. היתרה היא כפי שהייתה בכניסה האחרונה שלו - היתרה עצמה מנוהלת בנדרים.</div>
+      </div>
+      <div class="notice info" id="nedarimOff" style="display:none">לא מוגדר בעמדה קוד מוסד של נדרים פלוס, ולכן אין כניסה עם נדרים.</div>
+      <div class="tools">
+        <input type="text" class="search" id="nSearch" placeholder="חיפוש לפי ת.ז או שם">
+        <span class="count" id="nCount"></span>
+      </div>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>ת.ז</th><th>שם</th><th>יתרה אחרונה (₪)</th><th class="hide-sm">כניסה אחרונה</th><th>מצב</th><th></th></tr></thead>
+        <tbody id="nBody"></tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- ========== מחירים ========== -->
+    <section class="page" id="page-prices">
+      <div class="page-head">
+        <h1>מחירים</h1>
+        <div class="spacer"></div>
+        <button class="btn" id="addProfileBtn">+ פרופיל חדש</button>
+        <div class="sub">כל משתמש משויך לפרופיל תשלום. מי שלא שויך - משלם לפי פרופיל ברירת המחדל. שינוי מחיר חל מהכניסה הבאה.</div>
+      </div>
+      <div class="prof-grid" id="profGrid"></div>
+    </section>
+
+    <!-- ========== שעות כניסה ========== -->
+    <section class="page" id="page-schedule">
+      <div class="page-head">
+        <h1>שעות כניסה</h1>
+        <div class="sub">בזמנים שמוגדרים כאן הכניסה לעמדה <b>חסומה</b>. למשל: לילה, או זמני תפילה. טווח שעובר את חצות (22:00 עד 06:00) עובד כמו שצריך.</div>
+      </div>
+      <div class="card">
+        <div id="rules"></div>
+        <div class="save-row" style="margin-top:14px">
+          <button class="btn ghost" id="addRuleBtn">+ הוסף זמן חסימה</button>
+          <div style="flex:1"></div>
+          <span class="pending-note" id="schedPending" style="display:none">ממתין לעמדה</span>
+          <button class="btn" id="saveRulesBtn">שמור</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== הודעות במסך ========== -->
+    <section class="page" id="page-messages">
+      <div class="page-head">
+        <h1>הודעות במסך הכניסה</h1>
+        <div class="spacer"></div>
+        <button class="btn" id="addAdBtn">+ הודעה חדשה</button>
+        <div class="sub">הודעות שמתחלפות בפאנל בצד מסך הכניסה. למשל "העמדה תיסגר היום ב-22:00". תמונות וקבצים מוסיפים רק בעמדה עצמה.</div>
+      </div>
+      <div class="card">
+        <label class="chk"><input type="checkbox" id="showAds"> הצג את פאנל ההודעות במסך הכניסה</label>
+        <div id="adsList"></div>
+      </div>
+    </section>
+
+    <!-- ========== הגדרות ========== -->
+    <section class="page" id="page-settings">
+      <div class="page-head"><h1>הגדרות</h1></div>
+      <form id="settingsForm" autocomplete="off">
+        <div class="card">
+          <h2>כניסה לעמדה</h2>
+          <p class="desc">איך משתמשים נכנסים, ומתי מנתקים מי ששכח לצאת.</p>
+          <div class="form-grid">
+            <div>
+              <label for="sMode">צורת הכניסה</label>
+              <select id="sMode">
+                <option value="both">משתמש מקומי וגם נדרים פלוס</option>
+                <option value="local">רק משתמש מקומי</option>
+                <option value="nedarim">רק נדרים פלוס</option>
+              </select>
+            </div>
+            <div>
+              <label for="sIdle">ניתוק אוטומטי אחרי (דקות בלי שימוש)</label>
+              <input type="number" id="sIdle" class="ltr" min="0" max="240" step="1">
+              <div class="field-hint">0 = בלי ניתוק אוטומטי</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>עדכון אוטומטי</h2>
+          <p class="desc">פעם ביום, כשהעמדה פנויה ולא בשבת או חג, בודקת אם יש גרסה חדשה ומתקינה אותה.</p>
+          <label class="chk"><input type="checkbox" id="sAuto"> עדכון אוטומטי פעיל</label>
+          <div style="max-width:220px">
+            <label for="sAutoTime">שעת העדכון</label>
+            <input type="time" id="sAutoTime" class="ltr">
+          </div>
+        </div>
+        <div class="card">
+          <h2>התראות במייל</h2>
+          <p class="desc">מייל למנהל העמדה כשמשהו קורה. בלי כתובת - לא נשלח כלום.</p>
+          <label for="sEmail">כתובת מייל</label>
+          <input type="email" id="sEmail" class="ltr" maxlength="100" placeholder="name@example.com">
+          <label class="chk"><input type="checkbox" id="sCrash"> כשהתוכנה קורסת</label>
+          <label class="chk"><input type="checkbox" id="sExit"> כשמישהו יוצא מהקיוסק (F8)</label>
+        </div>
+        <div class="save-row">
+          <button class="btn" type="submit" id="saveSettingsBtn">שמור הגדרות</button>
+          <span class="pending-note" id="setPending" style="display:none">ממתין לעמדה</span>
+        </div>
+      </form>
+    </section>
+
+    <!-- ========== פעולות ========== -->
+    <section class="page" id="page-actions">
+      <div class="page-head">
+        <h1>פעולות בעמדה</h1>
+        <div class="sub">הפעולות מתבצעות כשהעמדה מתחברת, תוך דקה.</div>
+      </div>
+      <div class="act-grid">
+        <div class="act">
+          <h3>הוצאת המשתמש המחובר</h3>
+          <p>למי ששכח לצאת. החיוב שלו נסגר כרגיל, וסל ההדפסות שלו נמחק.</p>
+          <button class="btn" data-action="logout">הוצא מהחשבון</button>
+        </div>
+        <div class="act">
+          <h3>שליחת יומן לתמיכה</h3>
+          <p>שולח את יומן העמדה לתמיכה של PrintClick, כמו "שלח יומן" בחלון הניהול.</p>
+          <button class="btn ghost" data-action="send_log">שלח יומן</button>
+        </div>
+        <div class="act">
+          <h3>עדכון עכשיו</h3>
+          <p>בודק אם יש גרסה חדשה ומתקין אותה מיד, בלי לחכות ללילה. רק כשאין משתמש מחובר.</p>
+          <button class="btn ghost" data-action="update_now">עדכן עכשיו</button>
+        </div>
+        <div class="act">
+          <h3>הפעלה מחדש של התוכנה</h3>
+          <p>סוגר את PrintClick ופותח אותה שוב. עוזר כשמשהו נתקע. רק כשאין משתמש מחובר.</p>
+          <button class="btn ghost" data-action="restart_app">הפעל מחדש את התוכנה</button>
+        </div>
+        <div class="act">
+          <h3>הפעלה מחדש של המחשב</h3>
+          <p>מפעיל מחדש את Windows. העמדה חוזרת לבד אחרי כמה דקות. רק כשאין משתמש מחובר.</p>
+          <button class="btn danger" data-action="reboot">הפעל מחדש את המחשב</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== פעולות אחרונות ========== -->
+    <section class="page" id="page-log">
+      <div class="page-head">
+        <h1>פעולות אחרונות</h1>
+        <div class="sub">30 הפעולות האחרונות שנשלחו מכאן לעמדה, ומה העמדה ענתה.</div>
+      </div>
+      <div class="card" id="historyList"></div>
+    </section>
+  </main>
+</div>
 
 <!-- ===================== חלון פעולה ===================== -->
 <div class="modal-bg" id="modalBg">
@@ -243,6 +523,8 @@
     <div class="row">
       <button class="btn" type="submit" id="mOk">אישור</button>
       <button class="btn ghost" type="button" id="mCancel">ביטול</button>
+      <div class="spacer"></div>
+      <span id="mExtra"></span>
     </div>
   </form>
 </div>
@@ -277,12 +559,14 @@
   const KEY = "sb_publishable_ybVkhXxMXbXzZgc5MIQwGA_PEfB9LeW";
   const REFRESH_MS = 20000;
   const PAGE = 150;
+  const PAGES = ["overview", "users", "nedarim", "prices", "schedule", "messages", "settings", "actions", "log"];
 
   const $ = id => document.getElementById(id);
   let token = sessionStorage.getItem("pc_ra_token") || "";
   let data = null;          // התשובה האחרונה מהשרת
   let shown = PAGE;
   let timer = null;
+  let page = "overview";
 
   // ---------- שרת ----------
   async function rpc(name, body) {
@@ -298,6 +582,7 @@
   // ---------- עזר ----------
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const money = n => (Number(n) || 0).toLocaleString("he-IL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const num = n => String(Number(n) || 0);
   function fmtTime(iso) {
     if (!iso) return "";
     const d = new Date(iso);
@@ -305,6 +590,11 @@
     const t = d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
     if (d.toDateString() === today.toDateString()) return "היום " + t;
     return d.toLocaleDateString("he-IL", { day: "2-digit", month: "2-digit" }) + " " + t;
+  }
+  function fmtDate(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    return d.toLocaleDateString("he-IL", { day: "2-digit", month: "2-digit", year: "2-digit" });
   }
   function ago(iso, nowIso) {
     if (!iso) return null;
@@ -318,6 +608,33 @@
     clearTimeout(toast._t);
     toast._t = setTimeout(() => t.classList.remove("show"), 3500);
   }
+  const snap = () => data?.snapshot || {};
+  const supports = () => (Number(snap().features) || 0) >= 2;
+  function pendingOf(kinds) {
+    return (data?.commands || []).filter(c => c.status === "pending" && kinds.includes(c.kind));
+  }
+
+  // ---------- כרטיסיות ----------
+  function showPage(p) {
+    if (!PAGES.includes(p)) p = "overview";
+    page = p;
+    document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.page === p));
+    document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id === "page-" + p));
+    if (location.hash !== "#" + p) history.replaceState(null, "", "#" + p);
+    // מעבר לשונית - הטפסים נטענים מחדש מהעמדה
+    dirty.clear();
+    if (data) render();
+    window.scrollTo(0, 0);
+  }
+  $("nav").addEventListener("click", e => {
+    const a = e.target.closest("a[data-page]");
+    if (a) showPage(a.dataset.page);
+  });
+
+  // טפסים שהמשתמש באמצע לערוך - לא דורסים אותם ברענון האוטומטי
+  const dirty = new Set();
+  ["page-schedule", "settingsForm", "profGrid"].forEach(id =>
+    $(id).addEventListener("input", () => dirty.add(id)));
 
   // ---------- כניסה ----------
   $("loginForm").addEventListener("submit", async e => {
@@ -355,6 +672,7 @@
     sessionStorage.removeItem("pc_ra_token");
     clearInterval(timer);
     closeHistory();
+    closeModal();
     data = null;
     $("appView").style.display = "none";
     $("loginView").style.display = "";
@@ -367,6 +685,7 @@
     $("loginView").style.display = "none";
     $("appView").style.display = "";
     $("logoutBtn").style.display = "";
+    showPage(location.hash.slice(1) || "overview");
     await refresh();
     clearInterval(timer);
     timer = setInterval(refresh, REFRESH_MS);
@@ -384,10 +703,10 @@
     }
   }
 
-  function pendingByUser() {
+  function pendingByUser(kinds) {
     const map = {};
     for (const c of (data?.commands || [])) {
-      if (c.status !== "pending") continue;
+      if (c.status !== "pending" || (kinds && !kinds.includes(c.kind))) continue;
       const u = c.payload?.username;
       if (!u) continue;
       (map[u] = map[u] || []).push(c);
@@ -396,23 +715,43 @@
   }
 
   function render() {
-    const s = data.snapshot || {};
+    renderStatus();
+    $("oldVersion").style.display = snap().version && !supports() &&
+      ["nedarim", "prices", "schedule", "messages", "settings", "actions"].includes(page) ? "" : "none";
+    if (page === "overview") renderIncome(snap().income);
+    if (page === "users") renderUsers();
+    if (page === "nedarim") renderNedarim();
+    if (page === "prices") renderPrices();
+    if (page === "schedule") renderSchedule();
+    if (page === "messages") renderAds();
+    if (page === "settings") renderSettings();
+    if (page === "log") renderHistory();
+    const pend = (data?.commands || []).filter(c => c.status === "pending").length;
+    $("badgePending").style.display = pend ? "" : "none";
+    $("badgePending").textContent = pend;
+  }
+
+  function renderStatus() {
+    const s = snap();
     $("hdrStation").textContent = data.station || "";
+    $("sideStation").textContent = data.station || "העמדה";
 
-    // מחוברת?
     const seenMin = ago(data.last_seen, data.now);
+    let connHtml, connSub;
     if (seenMin === null) {
-      $("stConn").innerHTML = '<span class="dot warn"></span>ממתין לעמדה';
-      $("stSeen").textContent = "העמדה עוד לא התחברה מאז ההפעלה";
+      connHtml = '<span class="dot warn"></span>ממתין לעמדה';
+      connSub = "העמדה עוד לא התחברה מאז ההפעלה";
     } else if (seenMin < 3) {
-      $("stConn").innerHTML = '<span class="dot ok"></span>מחוברת';
-      $("stSeen").textContent = (s.computer ? "מחשב " + s.computer + " · " : "") + (s.version ? "גרסה " + s.version : "");
+      connHtml = '<span class="dot ok"></span>מחוברת';
+      connSub = (s.computer ? "מחשב " + s.computer + " · " : "") + (s.version ? "גרסה " + s.version : "");
     } else {
-      $("stConn").innerHTML = '<span class="dot bad"></span>לא מחוברת';
-      $("stSeen").textContent = "נראתה לאחרונה " + fmtTime(data.last_seen);
+      connHtml = '<span class="dot bad"></span>לא מחוברת';
+      connSub = "נראתה לאחרונה " + fmtTime(data.last_seen);
     }
+    $("stConn").innerHTML = connHtml;
+    $("stSeen").textContent = connSub;
+    $("sideConn").innerHTML = connHtml + (s.session ? " · בשימוש" : "");
 
-    // מה קורה עכשיו
     if (s.session) {
       $("stSession").textContent = "בשימוש";
       $("stSessionSub").textContent = (s.session.name || "") + (s.session.minutes != null ? " · " + s.session.minutes + " דק'" : "");
@@ -421,24 +760,21 @@
       $("stSessionSub").textContent = "";
     }
 
-    // מדפסת
     const p = s.printer || {};
     const stateText = { Ok: "תקינה", NoPaper: "נגמר הנייר", DoorOpen: "מכסה פתוח", Jammed: "נייר תקוע", Error: "תקלה", NotSupported: "לא מדווחת מצב" }[p.state] || (p.name ? "לא נבדקה עדיין" : "לא נבחרה");
     const dotCls = p.state === "Ok" ? "ok" : (["NoPaper","DoorOpen","Jammed","Error"].includes(p.state) ? "bad" : "warn");
     $("stPrinter").innerHTML = '<span class="dot ' + dotCls + '"></span>' + esc(stateText);
     $("stPrinterSub").textContent = (p.name || "") + (p.at ? " · נבדקה " + fmtTime(p.at) : "");
 
-    // משתמשים
     const users = s.users || [];
     $("stUsers").textContent = users.length.toLocaleString("he-IL");
     $("stBalance").textContent = "סך היתרות " + money(s.total_balance) + " ₪";
 
-    renderIncome(s.income);
-
     $("stale").textContent = data.snapshot_at ? "הנתונים מהעמדה עודכנו " + fmtTime(data.snapshot_at) + ". הדף מתרענן לבד." : "";
 
-    renderUsers();
-    renderHistory();
+    const pu = Object.keys(pendingByUser()).length;
+    $("badgeUsers").style.display = pu ? "" : "none";
+    $("badgeUsers").textContent = pu;
   }
 
   // ---------- הכנסות ----------
@@ -446,7 +782,7 @@
     if (!p) return "";
     const parts = [];
     if (p.nedarim) parts.push("נדרים פלוס " + money(p.nedarim));
-    if (p.local) parts.push("מיתרות " + money(p.local));
+    if (p.local) parts.push("משתמשים מקומיים " + money(p.local));
     const line2 = (p.sessions || 0) + " כניסות · " + (p.pages || 0) + " דפים";
     return parts.concat([line2]).map(esc).join("<br>");
   }
@@ -466,12 +802,26 @@
     $("incAxis").innerHTML = days.length ? "<span>" + esc(dm(days[0].d)) + "</span><span>היום</span>" : "";
   }
 
+  // ---------- פרופילים ----------
+  const profiles = () => snap().profiles || [];
+  function profName(id) {
+    if (!id) return "";
+    const p = profiles().find(x => x.id === id);
+    return p ? p.name : "";
+  }
+  function profileOptions(selected) {
+    const def = snap().default_profile;
+    const defName = profName(def);
+    return '<option value="">' + esc("ברירת המחדל" + (defName ? " (" + defName + ")" : "")) + "</option>" +
+      profiles().filter(p => p.id !== def).map(p =>
+        '<option value="' + esc(p.id) + '"' + (p.id === selected ? " selected" : "") + ">" + esc(p.name) + "</option>").join("");
+  }
+
+  // ======================= משתמשים =======================
   function matches(u, q) {
     if (!q) return true;
     return [u.u, u.n, u.id, u.ph].some(x => String(x || "").toLowerCase().includes(q));
   }
-
-  // ---------- מיון ----------
   let sortKey = "u", sortDir = 1;
   const collator = new Intl.Collator("he", { numeric: true, sensitivity: "base" });
   const statusRank = u => (u.bl ? 2 : 0) + (u.f ? 1 : 0);
@@ -486,7 +836,7 @@
   document.querySelectorAll("th[data-sort]").forEach(th => th.addEventListener("click", () => {
     const k = th.dataset.sort;
     if (sortKey === k) sortDir = -sortDir;
-    else { sortKey = k; sortDir = (k === "b" || k === "st") ? -1 : 1; }   // יתרה ומצב: מהגבוה לנמוך קודם
+    else { sortKey = k; sortDir = (k === "b" || k === "st") ? -1 : 1; }
     renderUsers();
   }));
   function markSortHeaders() {
@@ -496,46 +846,46 @@
       th.querySelector(".arr").textContent = on ? (sortDir > 0 ? "▲" : "▼") : "";
     });
   }
-
   function currentList() {
-    const users = data?.snapshot?.users || [];
+    const users = snap().users || [];
     const q = $("search").value.trim().toLowerCase();
     return users.filter(u => matches(u, q)).sort(compareUsers);
   }
 
-  // ---------- ייצוא לאקסל ----------
-  // CSV עם BOM (כדי שאקסל יזהה עברית). מספרים עם 0 בהתחלה (ת.ז, טלפון)
-  // נשמרים כטקסט, אחרת אקסל מוחק את ה-0.
-  $("exportBtn").addEventListener("click", () => {
-    const list = currentList();
-    if (list.length === 0) { toast("אין משתמשים לייצוא."); return; }
+  // CSV עם BOM (כדי שאקסל יזהה עברית). מספרים עם 0 בהתחלה נשמרים כטקסט.
+  function downloadCsv(rows, name) {
     const cell = v => {
       let s = String(v ?? "");
       if (/^\d+$/.test(s) && (s[0] === "0" || s.length > 11)) s = '="' + s + '"';
       else if (/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
       return s;
     };
-    const rows = [["שם משתמש", "שם", "תעודת זהות", "טלפון", "יתרה", "חסום", "חינמי"]];
-    for (const u of list) rows.push([u.u, u.n, u.id, u.ph, (Number(u.b) || 0).toFixed(2), u.bl ? "כן" : "לא", u.f ? "כן" : "לא"]);
     const csv = "\uFEFF" + rows.map(r => r.map(cell).join(",")).join("\r\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     const d = new Date();
     const stamp = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     a.href = URL.createObjectURL(blob);
-    a.download = "משתמשים " + (data?.station || "") + " " + stamp + ".csv";
+    a.download = name + " " + (data?.station || "") + " " + stamp + ".csv";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  $("exportBtn").addEventListener("click", () => {
+    const list = currentList();
+    if (list.length === 0) { toast("אין משתמשים לייצוא."); return; }
+    const rows = [["שם משתמש", "שם", "תעודת זהות", "טלפון", "יתרה", "פרופיל", "חסום", "חינמי"]];
+    for (const u of list) rows.push([u.u, u.n, u.id, u.ph, (Number(u.b) || 0).toFixed(2), profName(u.p) || "ברירת מחדל", u.bl ? "כן" : "לא", u.f ? "כן" : "לא"]);
+    downloadCsv(rows, "משתמשים");
     toast("נשמרו " + list.length + " משתמשים לקובץ.");
   });
 
   function renderUsers() {
     markSortHeaders();
-    const users = data?.snapshot?.users || [];
+    const users = snap().users || [];
     const q = $("search").value.trim().toLowerCase();
     const list = currentList();
-    const pend = pendingByUser();
-    $("usersCount").textContent = q ? list.length + " מתוך " + users.length : "";
+    const pend = pendingByUser(["add_balance", "set_blocked", "reset_password", "edit_user", "delete_user"]);
+    $("usersCount").textContent = q ? list.length + " מתוך " + users.length : users.length + " משתמשים";
 
     const body = $("usersBody");
     if (list.length === 0) {
@@ -543,11 +893,11 @@
       $("moreWrap").style.display = "none";
       return;
     }
-
-    const rows = list.slice(0, shown).map(u => {
+    body.innerHTML = list.slice(0, shown).map(u => {
       const tags = [];
       if (u.bl) tags.push('<span class="tag blocked">חסום</span>');
       if (u.f) tags.push('<span class="tag free">חינמי</span>');
+      if (u.p && profName(u.p)) tags.push('<span class="tag pf">' + esc(profName(u.p)) + "</span>");
       if (pend[u.u]) tags.push('<span class="tag pending">' + pend[u.u].length + " ממתין לעמדה</span>");
       return "<tr>" +
         "<td class='idc'>" + esc(u.u) + "</td>" +
@@ -558,51 +908,527 @@
         "<td>" + tags.join("") + "</td>" +
         "<td class='actions'>" +
           "<button class='btn small' data-act='bal' data-u='" + esc(u.u) + "'>יתרה</button>" +
+          (supports() ? "<button class='btn ghost small' data-act='edit' data-u='" + esc(u.u) + "'>עריכה</button>" : "") +
           "<button class='btn ghost small' data-act='block' data-u='" + esc(u.u) + "'>" + (u.bl ? "שחרר" : "חסום") + "</button>" +
           "<button class='btn ghost small' data-act='pw' data-u='" + esc(u.u) + "'>סיסמה</button>" +
           "<button class='btn ghost small' data-act='hist' data-u='" + esc(u.u) + "'>היסטוריה</button>" +
         "</td></tr>";
-    });
-    body.innerHTML = rows.join("");
+    }).join("");
     $("moreWrap").style.display = list.length > shown ? "" : "none";
   }
+  $("search").addEventListener("input", () => { shown = PAGE; renderUsers(); });
+  $("moreBtn").addEventListener("click", () => { shown += PAGE; renderUsers(); });
 
+  function findUser(u) { return (snap().users || []).find(x => x.u === u); }
+  const who = u => u.u + (u.n ? " · " + u.n : "") + " · יתרה " + money(u.b) + " ₪";
+
+  $("usersBody").addEventListener("click", e => {
+    const b = e.target.closest("button[data-act]");
+    if (!b) return;
+    const u = findUser(b.dataset.u);
+    if (!u) return;
+    const act = b.dataset.act;
+    if (act === "hist") { openHistory(u.u, u.n || u.u); return; }
+
+    if (act === "bal") {
+      openModal("עדכון יתרה", who(u),
+        '<label for="fAmount">סכום להוספה (₪). להורדה - סכום שלילי, למשל ‎-5</label>' +
+        '<input type="number" id="fAmount" step="0.5" class="ltr" required>' +
+        '<label for="fNote">הערה (לא חובה)</label><input type="text" id="fNote" maxlength="200">',
+        async () => {
+          const amount = Number($("fAmount").value);
+          if (!amount) return "כתוב סכום.";
+          if (u.b + amount < 0) return "אי אפשר להוריד יותר מהיתרה.";
+          return send("add_balance", { username: u.u, amount, note: $("fNote").value.trim() });
+        }, "שלח לעמדה");
+    }
+    else if (act === "edit") {
+      openModal("עריכת משתמש", u.u,
+        '<label for="eN">שם</label><input type="text" id="eN" maxlength="100" value="' + esc(u.n) + '">' +
+        '<div class="two">' +
+          '<div><label for="eId">ת.ז</label><input type="text" id="eId" class="ltr" maxlength="20" value="' + esc(u.id) + '"></div>' +
+          '<div><label for="ePh">טלפון</label><input type="tel" id="ePh" class="ltr" maxlength="30" value="' + esc(u.ph) + '"></div>' +
+        "</div>" +
+        '<label for="eP">פרופיל תשלום</label><select id="eP">' + profileOptions(u.p) + "</select>" +
+        '<label class="chk"><input type="checkbox" id="eF"' + (u.f ? " checked" : "") + "> משתמש חינמי (לא משלם על זמן ודפים)</label>",
+        () => send("edit_user", {
+          username: u.u,
+          display_name: $("eN").value.trim(),
+          personal_id: $("eId").value.trim(),
+          phone: $("ePh").value.trim(),
+          profile_id: $("eP").value,
+          free: $("eF").checked
+        }), "שמור",
+        { text: "מחיקת המשתמש", cls: "danger", onClick: () => confirmDeleteUser(u) });
+    }
+    else if (act === "block") {
+      const block = !u.bl;
+      openModal(block ? "חסימת משתמש" : "שחרור מחסימה", who(u),
+        "<p style='margin:0 0 8px'>" + (block
+          ? "המשתמש לא יוכל להיכנס לעמדה. היתרה שלו נשמרת. אם הוא מחובר עכשיו - החסימה תחול מהכניסה הבאה."
+          : "המשתמש יוכל להיכנס לעמדה שוב.") + "</p>",
+        () => send("set_blocked", { username: u.u, blocked: block }),
+        block ? "חסום" : "שחרר");
+    }
+    else if (act === "pw") {
+      openModal("סיסמה חדשה", who(u),
+        '<label for="fPw">הסיסמה החדשה</label><input type="text" id="fPw" class="ltr" maxlength="50" required autocomplete="off">',
+        () => {
+          const pw = $("fPw").value.trim();
+          if (!pw) return "כתוב סיסמה.";
+          return send("reset_password", { username: u.u, password: pw });
+        }, "שלח לעמדה");
+    }
+  });
+
+  function confirmDeleteUser(u) {
+    openModal("מחיקת משתמש", who(u),
+      "<p style='margin:0 0 10px'>המשתמש יימחק מהעמדה" + (Number(u.b) > 0 ? ", <b>כולל היתרה שלו (" + money(u.b) + " ₪)</b>" : "") +
+      ". אי אפשר לבטל את זה. אם רק רוצים שלא ייכנס - עדיף לחסום.</p>" +
+      '<label for="dC">כדי לאשר, כתוב את שם המשתמש: <b class="ltr">' + esc(u.u) + "</b></label>" +
+      '<input type="text" id="dC" class="ltr" autocomplete="off">',
+      () => {
+        if ($("dC").value.trim() !== u.u) return "שם המשתמש לא תואם.";
+        return send("delete_user", { username: u.u });
+      }, "מחק");
+    $("mOk").classList.add("danger");
+  }
+
+  $("addUserBtn").addEventListener("click", () => {
+    openModal("משתמש חדש", "",
+      '<div class="two">' +
+        '<div><label for="nU">שם משתמש *</label><input type="text" id="nU" class="ltr" maxlength="100" required></div>' +
+        '<div><label for="nP">סיסמה *</label><input type="text" id="nP" class="ltr" maxlength="50" required autocomplete="off"></div>' +
+      "</div>" +
+      '<label for="nN">שם</label><input type="text" id="nN" maxlength="100">' +
+      '<div class="two">' +
+        '<div><label for="nId">ת.ז</label><input type="text" id="nId" class="ltr" maxlength="20"></div>' +
+        '<div><label for="nPh">טלפון</label><input type="tel" id="nPh" class="ltr" maxlength="30"></div>' +
+      "</div>" +
+      '<div class="two">' +
+        '<div><label for="nB">יתרה התחלתית (₪)</label><input type="number" id="nB" class="ltr" min="0" step="0.5" value="0"></div>' +
+        (supports() ? '<div><label for="nPr">פרופיל תשלום</label><select id="nPr">' + profileOptions("") + "</select></div>" : "<div></div>") +
+      "</div>",
+      () => {
+        const username = $("nU").value.trim();
+        const password = $("nP").value.trim();
+        if (!username || !password) return "חובה שם משתמש וסיסמה.";
+        if (findUser(username)) return "שם המשתמש כבר קיים בעמדה.";
+        const payload = {
+          username, password,
+          display_name: $("nN").value.trim(),
+          personal_id: $("nId").value.trim(),
+          phone: $("nPh").value.trim(),
+          balance: Number($("nB").value) || 0
+        };
+        if ($("nPr")) payload.profile_id = $("nPr").value;
+        return send("add_user", payload);
+      }, "הוסף");
+  });
+
+  // ======================= נדרים פלוס =======================
+  function renderNedarim() {
+    const s = snap();
+    $("nedarimOff").style.display = s.version && s.nedarim_enabled === false ? "" : "none";
+    const all = s.nedarim_users || [];
+    const q = $("nSearch").value.trim().toLowerCase();
+    const list = all.filter(n => !q || String(n.u).includes(q) || String(n.n || "").toLowerCase().includes(q));
+    $("nCount").textContent = q ? list.length + " מתוך " + all.length : all.length + " משתמשים";
+    const pend = pendingByUser(["nedarim_set"]);
+    if (list.length === 0) {
+      $("nBody").innerHTML = '<tr><td colspan="6" class="empty">' + (all.length ? "לא נמצאו משתמשים מתאימים." :
+        (supports() ? "עוד אף אחד לא נכנס לעמדה עם נדרים פלוס." : "העמדה עוד לא שלחה את הרשימה.")) + "</td></tr>";
+      return;
+    }
+    $("nBody").innerHTML = list.slice(0, 500).map(n => {
+      const tags = [];
+      if (n.bl) tags.push('<span class="tag blocked">חסום</span>');
+      if (n.f) tags.push('<span class="tag free">חינמי</span>');
+      if (n.p && profName(n.p)) tags.push('<span class="tag pf">' + esc(profName(n.p)) + "</span>");
+      if (pend[n.u]) tags.push('<span class="tag pending">ממתין לעמדה</span>');
+      return "<tr><td class='idc'>" + esc(n.u) + "</td><td>" + esc(n.n) + "</td>" +
+        "<td class='num'>" + money(n.b) + "</td>" +
+        "<td class='mut hide-sm'>" + esc(fmtDate(n.last)) + "</td>" +
+        "<td>" + tags.join("") + "</td>" +
+        "<td class='actions'>" +
+          "<button class='btn ghost small' data-act='nedit' data-u='" + esc(n.u) + "'>עריכה</button>" +
+          "<button class='btn ghost small' data-act='nhist' data-u='" + esc(n.u) + "'>היסטוריה</button>" +
+        "</td></tr>";
+    }).join("");
+  }
+  $("nSearch").addEventListener("input", renderNedarim);
+  $("nBody").addEventListener("click", e => {
+    const b = e.target.closest("button[data-act]");
+    if (!b) return;
+    const n = (snap().nedarim_users || []).find(x => x.u === b.dataset.u);
+    if (!n) return;
+    if (b.dataset.act === "nhist") { openHistory(n.u, n.n || n.u); return; }
+    openModal("משתמש נדרים פלוס", n.u + (n.n ? " · " + n.n : ""),
+      '<label for="kP">פרופיל תשלום</label><select id="kP">' + profileOptions(n.p) + "</select>" +
+      '<label class="chk"><input type="checkbox" id="kF"' + (n.f ? " checked" : "") + "> חינמי (לא מחויב בנדרים על השימוש בעמדה)</label>" +
+      '<label class="chk"><input type="checkbox" id="kB"' + (n.bl ? " checked" : "") + "> חסום מכניסה לעמדה</label>",
+      () => send("nedarim_set", { username: n.u, profile_id: $("kP").value, free: $("kF").checked, blocked: $("kB").checked }),
+      "שמור");
+  });
+
+  // ======================= מחירים =======================
+  function renderPrices() {
+    if (dirty.has("profGrid")) return;
+    const grid = $("profGrid");
+    if (!supports()) { grid.innerHTML = '<div class="empty">' + (snap().version ? "צריך לעדכן את התוכנה בעמדה." : "אין עדיין נתונים מהעמדה.") + "</div>"; return; }
+    const def = snap().default_profile;
+    const users = snap().users || [], ned = snap().nedarim_users || [];
+    const pend = pendingOf(["set_profile", "delete_profile"]);
+    grid.innerHTML = profiles().map(p => {
+      const isDef = p.id === def;
+      const count = isDef ? users.filter(u => !u.p || u.p === p.id).length : users.filter(u => u.p === p.id).length + ned.filter(n => n.p === p.id).length;
+      const isPend = pend.some(c => c.payload?.profile_id === p.id);
+      return '<div class="prof' + (isDef ? " def" : "") + '" data-id="' + esc(p.id) + '">' +
+        '<div class="top"><input type="text" class="pName" maxlength="40" value="' + esc(p.name) + '">' +
+          (isDef ? '<span class="tag pf">ברירת מחדל</span>' : "") + "</div>" +
+        '<div class="row3">' +
+          '<div><label>מחיר לדקה</label><div class="money-in"><input type="number" class="ltr pM" min="0" max="100" step="0.01" value="' + num(p.m) + '"></div></div>' +
+          '<div><label>מקסימום דקות לכניסה</label><input type="number" class="ltr pX" min="0" max="1440" step="1" value="' + num(p.mx) + '"></div>' +
+          '<div><label>מחיר לדף</label><div class="money-in"><input type="number" class="ltr pP" min="0" max="100" step="0.01" value="' + num(p.pg) + '"></div></div>' +
+          '<div><label>לדף דו-צדדי</label><div class="money-in"><input type="number" class="ltr pD" min="0" max="100" step="0.01" value="' + num(p.dx) + '"></div></div>' +
+        "</div>" +
+        '<div class="field-hint" style="margin-top:-8px">מקסימום 0 = בלי הגבלת זמן</div>' +
+        '<div class="foot">' +
+          '<button class="btn small" data-pact="save">שמור</button>' +
+          (isDef ? "" : '<button class="btn ghost small" data-pact="def">קבע כברירת מחדל</button>') +
+          '<div class="spacer"></div>' +
+          (isPend ? '<span class="pending-note">ממתין לעמדה</span>' : '<span class="users">' + count + " משתמשים</span>") +
+          (isDef ? "" : '<button class="btn danger small" data-pact="del" title="מחיקה">מחק</button>') +
+        "</div></div>";
+    }).join("");
+  }
+  function readProfileCard(card) {
+    const v = cls => card.querySelector(cls).value;
+    const name = v(".pName").trim();
+    if (!name) return { err: "חסר שם לפרופיל." };
+    const vals = { m: Number(v(".pM")), pg: Number(v(".pP")), dx: Number(v(".pD")), mx: Number(v(".pX")) };
+    if ([vals.m, vals.pg, vals.dx].some(x => isNaN(x) || x < 0 || x > 100)) return { err: "מחיר צריך להיות בין 0 ל-100 ₪." };
+    if (isNaN(vals.mx) || vals.mx < 0 || vals.mx > 1440 || vals.mx % 1) return { err: "מקסימום דקות: מספר שלם עד 1440." };
+    return { payload: { name, cost_minute: vals.m, cost_page: vals.pg, cost_duplex: vals.dx, max_minutes: vals.mx } };
+  }
+  $("profGrid").addEventListener("click", async e => {
+    const b = e.target.closest("button[data-pact]");
+    if (!b) return;
+    const card = b.closest(".prof");
+    const id = card.dataset.id;
+    const p = profiles().find(x => x.id === id);
+    if (!p) return;
+    if (b.dataset.pact === "del") {
+      openModal("מחיקת פרופיל", p.name,
+        "<p style='margin:0'>משתמשים שמשויכים לפרופיל הזה יעברו לפרופיל ברירת המחדל.</p>",
+        () => send("delete_profile", { profile_id: id }), "מחק");
+      $("mOk").classList.add("danger");
+      return;
+    }
+    const r = readProfileCard(card);
+    if (r.err) { toast(r.err); return; }
+    if (b.dataset.pact === "def") r.payload.make_default = true;
+    await quickSend("set_profile", Object.assign({ profile_id: id }, r.payload), b, "profGrid");
+  });
+  $("addProfileBtn").addEventListener("click", () => {
+    if (!supports()) { toast("צריך לעדכן את התוכנה בעמדה."); return; }
+    openModal("פרופיל תשלום חדש", "למשל: חברי קהילה, אורחים, בחורים",
+      '<label for="qN">שם הפרופיל</label><input type="text" id="qN" maxlength="40" required>' +
+      '<div class="two">' +
+        '<div><label for="qM">מחיר לדקה (₪)</label><input type="number" id="qM" class="ltr" min="0" max="100" step="0.01" value="1"></div>' +
+        '<div><label for="qX">מקסימום דקות (0 = בלי)</label><input type="number" id="qX" class="ltr" min="0" max="1440" step="1" value="0"></div>' +
+        '<div><label for="qP">מחיר לדף (₪)</label><input type="number" id="qP" class="ltr" min="0" max="100" step="0.01" value="0.5"></div>' +
+        '<div><label for="qD">לדף דו-צדדי (₪)</label><input type="number" id="qD" class="ltr" min="0" max="100" step="0.01" value="0.4"></div>' +
+      "</div>",
+      () => {
+        const name = $("qN").value.trim();
+        if (!name) return "כתוב שם.";
+        const m = Number($("qM").value), pg = Number($("qP").value), dx = Number($("qD").value), mx = Number($("qX").value);
+        if ([m, pg, dx].some(x => isNaN(x) || x < 0 || x > 100)) return "מחיר צריך להיות בין 0 ל-100 ₪.";
+        if (isNaN(mx) || mx < 0 || mx > 1440 || mx % 1) return "מקסימום דקות: מספר שלם עד 1440.";
+        return send("set_profile", { profile_id: "", name, cost_minute: m, cost_page: pg, cost_duplex: dx, max_minutes: mx });
+      }, "הוסף");
+  });
+
+  // ======================= שעות כניסה =======================
+  const DAYS = ["א", "ב", "ג", "ד", "ה", "ו", "ש"];
+  const DAY_NAMES = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+  let rules = [];
+  function renderSchedule() {
+    const pend = pendingOf(["set_schedule"]);
+    $("schedPending").style.display = pend.length ? "" : "none";
+    // באמצע עריכה, או שמירה שעוד לא הגיעה לעמדה - לא דורסים את מה שעל המסך
+    if (dirty.has("page-schedule") || (pend.length && rules.length)) { drawRules(); return; }
+    loadRules();
+  }
+  function loadRules() {
+    rules = (snap().schedule || []).map(r => ({ s: r.s, e: r.e, d: (r.d || []).slice(0, 7), on: r.on !== false }));
+    drawRules();
+  }
+  function drawRules() {
+    if (!supports()) { $("rules").innerHTML = '<div class="empty">' + (snap().version ? "צריך לעדכן את התוכנה בעמדה." : "אין עדיין נתונים מהעמדה.") + "</div>"; return; }
+    if (rules.length === 0) { $("rules").innerHTML = '<div class="empty">אין זמני חסימה - אפשר להיכנס לעמדה בכל שעה.</div>'; return; }
+    $("rules").innerHTML = rules.map((r, i) =>
+      '<div class="rule" data-i="' + i + '">' +
+        '<input type="time" class="rs" value="' + esc(r.s) + '"><span class="to">עד</span><input type="time" class="re" value="' + esc(r.e) + '">' +
+        '<div class="days">' + DAYS.map((d, j) => '<button type="button" class="day' + (r.d[j] ? " on" : "") + '" data-j="' + j + '" title="' + DAY_NAMES[j] + '">' + d + "</button>").join("") + "</div>" +
+        '<div class="spacer"></div>' +
+        '<button type="button" class="pill' + (r.on ? " on" : "") + '" data-on>' + (r.on ? "פעיל" : "מושהה") + "</button>" +
+        '<button type="button" class="btn danger small" data-del>מחק</button>' +
+      "</div>").join("");
+  }
+  $("rules").addEventListener("click", e => {
+    const row = e.target.closest(".rule");
+    if (!row) return;
+    const r = rules[Number(row.dataset.i)];
+    const day = e.target.closest(".day");
+    if (day) { const j = Number(day.dataset.j); r.d[j] = !r.d[j]; }
+    else if (e.target.closest("[data-on]")) r.on = !r.on;
+    else if (e.target.closest("[data-del]")) rules.splice(Number(row.dataset.i), 1);
+    else return;
+    dirty.add("page-schedule");
+    drawRules();
+  });
+  $("rules").addEventListener("change", e => {
+    const row = e.target.closest(".rule");
+    if (!row) return;
+    const r = rules[Number(row.dataset.i)];
+    if (e.target.classList.contains("rs")) r.s = e.target.value;
+    if (e.target.classList.contains("re")) r.e = e.target.value;
+  });
+  $("addRuleBtn").addEventListener("click", () => {
+    if (!supports()) { toast("צריך לעדכן את התוכנה בעמדה."); return; }
+    rules.push({ s: "22:00", e: "06:00", d: [true, true, true, true, true, true, true], on: true });
+    dirty.add("page-schedule");
+    drawRules();
+  });
+  $("saveRulesBtn").addEventListener("click", async e => {
+    if (!supports()) { toast("צריך לעדכן את התוכנה בעמדה."); return; }
+    for (const r of rules) {
+      if (!/^\d\d:\d\d$/.test(r.s) || !/^\d\d:\d\d$/.test(r.e)) { toast("יש שעה חסרה."); return; }
+      if (!r.d.some(Boolean)) { toast("בכל זמן חסימה צריך לבחור לפחות יום אחד."); return; }
+    }
+    await quickSend("set_schedule", { rules: rules.map(r => ({ s: r.s, e: r.e, d: r.d.map(Boolean), on: r.on })) }, e.currentTarget, "page-schedule");
+  });
+
+  // ======================= הודעות במסך =======================
+  function renderAds() {
+    const s = snap();
+    if (!supports()) { $("adsList").innerHTML = '<div class="empty">' + (s.version ? "צריך לעדכן את התוכנה בעמדה." : "אין עדיין נתונים מהעמדה.") + "</div>"; return; }
+    $("showAds").checked = !!s.settings?.show_ads;
+    const ads = s.ads || [];
+    const pend = pendingOf(["set_ad", "delete_ad"]);
+    if (ads.length === 0) { $("adsList").innerHTML = '<div class="empty">אין הודעות.</div>'; return; }
+    const TYPE = { Text: "טקסט", Image: "תמונה", Pdf: "PDF" };
+    $("adsList").innerHTML = ads.map(a => {
+      const isText = a.type === "Text";
+      const isPend = pend.some(c => c.payload?.ad_id === a.id);
+      return '<div class="ad" data-id="' + esc(a.id) + '">' +
+        '<div class="kindic">' + esc(TYPE[a.type] || a.type) + "</div>" +
+        '<div class="body">' +
+          '<div class="t">' + esc(isText ? (a.title || a.label || "הודעה") : (a.label || "קובץ")) +
+            (a.on ? "" : ' <span class="tag off">מושהית</span>') + (isPend ? ' <span class="tag pending">ממתין לעמדה</span>' : "") + "</div>" +
+          (isText && a.text ? '<div class="x">' + esc(a.text) + "</div>" : "") +
+          '<div class="m">מוצגת ' + esc(a.sec) + " שניות" + (isText ? "" : " · את הקובץ מחליפים רק בעמדה") + "</div>" +
+        "</div>" +
+        '<div class="actions">' +
+          '<button class="btn ghost small" data-aact="toggle">' + (a.on ? "השהה" : "הפעל") + "</button>" +
+          '<button class="btn ghost small" data-aact="edit">עריכה</button>' +
+          '<button class="btn danger small" data-aact="del">מחק</button>' +
+        "</div></div>";
+    }).join("");
+  }
+  function adModal(a) {
+    const isText = !a || a.type === "Text";
+    openModal(a ? "עריכת הודעה" : "הודעה חדשה", a && !isText ? (a.label || "") : "ההודעה תוצג בפאנל בצד מסך הכניסה",
+      (isText
+        ? '<label for="aT">כותרת (לא חובה)</label><input type="text" id="aT" maxlength="100" value="' + esc(a?.title || "") + '">' +
+          '<label for="aX">הטקסט</label><textarea id="aX" maxlength="1000">' + esc(a?.text || "") + "</textarea>"
+        : "") +
+      '<div class="two"><div><label for="aS">כמה שניות להציג</label><input type="number" id="aS" class="ltr" min="3" max="120" step="1" value="' + esc(a?.sec ?? 10) + '"></div><div></div></div>' +
+      '<label class="chk"><input type="checkbox" id="aOn"' + (!a || a.on ? " checked" : "") + "> פעילה</label>",
+      () => {
+        const sec = Number($("aS").value);
+        if (!(sec >= 3 && sec <= 120)) return "שניות: בין 3 ל-120.";
+        const payload = { ad_id: a ? a.id : "", seconds: sec, active: $("aOn").checked };
+        if (isText) {
+          payload.title = $("aT").value.trim();
+          payload.text = $("aX").value.trim();
+          if (!payload.title && !payload.text) return "כתוב את ההודעה.";
+        }
+        if (!a) payload.show_panel = true;
+        return send("set_ad", payload);
+      }, a ? "שמור" : "הוסף");
+  }
+  $("addAdBtn").addEventListener("click", () => {
+    if (!supports()) { toast("צריך לעדכן את התוכנה בעמדה."); return; }
+    adModal(null);
+  });
+  $("adsList").addEventListener("click", async e => {
+    const b = e.target.closest("button[data-aact]");
+    if (!b) return;
+    const a = (snap().ads || []).find(x => x.id === b.closest(".ad").dataset.id);
+    if (!a) return;
+    if (b.dataset.aact === "edit") adModal(a);
+    else if (b.dataset.aact === "toggle") await quickSend("set_ad", { ad_id: a.id, active: !a.on }, b);
+    else if (b.dataset.aact === "del") {
+      openModal("מחיקת הודעה", a.title || a.label || "", "<p style='margin:0'>ההודעה תימחק מהעמדה.</p>",
+        () => send("delete_ad", { ad_id: a.id }), "מחק");
+      $("mOk").classList.add("danger");
+    }
+  });
+  $("showAds").addEventListener("change", async e => {
+    if (!supports()) { toast("צריך לעדכן את התוכנה בעמדה."); e.target.checked = !e.target.checked; return; }
+    await quickSend("set_settings", { show_ads: e.target.checked }, e.target);
+  });
+
+  // ======================= הגדרות =======================
+  function renderSettings() {
+    const pend = pendingOf(["set_settings"]);
+    $("setPending").style.display = pend.length ? "" : "none";
+    if (dirty.has("settingsForm") || pend.length) return;
+    const st = snap().settings;
+    const form = $("settingsForm");
+    form.querySelectorAll("input,select,button").forEach(x => x.disabled = !st);
+    if (!st) return;
+    $("sMode").value = st.login_mode || "both";
+    $("sMode").querySelector('option[value="nedarim"]').disabled = snap().nedarim_enabled === false;
+    $("sIdle").value = st.auto_logout ?? 0;
+    $("sAuto").checked = !!st.auto_update;
+    $("sAutoTime").value = String(st.update_hour ?? 4).padStart(2, "0") + ":" + String(st.update_minute ?? 0).padStart(2, "0");
+    $("sEmail").value = st.alert_email || "";
+    $("sCrash").checked = !!st.alert_crash;
+    $("sExit").checked = !!st.alert_exit;
+  }
+  $("settingsForm").addEventListener("change", () => dirty.add("settingsForm"));
+  $("settingsForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const idle = Number($("sIdle").value);
+    if (isNaN(idle) || idle < 0 || idle > 240 || idle % 1) { toast("ניתוק אוטומטי: מספר שלם בין 0 ל-240."); return; }
+    const t = $("sAutoTime").value || "04:00";
+    const email = $("sEmail").value.trim();
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast("כתובת המייל לא תקינה."); return; }
+    await quickSend("set_settings", {
+      login_mode: $("sMode").value,
+      auto_logout: idle,
+      auto_update: $("sAuto").checked,
+      update_hour: Number(t.slice(0, 2)),
+      update_minute: Number(t.slice(3, 5)),
+      alert_email: email,
+      alert_crash: $("sCrash").checked,
+      alert_exit: $("sExit").checked
+    }, $("saveSettingsBtn"), "settingsForm");
+  });
+
+  // ======================= פעולות =======================
+  const ACTIONS = {
+    logout: { title: "הוצאת המשתמש המחובר", text: "מי שמחובר עכשיו לעמדה יוצא מהחשבון.", ok: "הוצא" },
+    send_log: { title: "שליחת יומן לתמיכה", text: "יומן העמדה יישלח לתמיכה של PrintClick.", ok: "שלח" },
+    update_now: { title: "עדכון עכשיו", text: "אם יש גרסה חדשה - היא תותקן מיד והעמדה תיסגר לכמה שניות.", ok: "עדכן" },
+    restart_app: { title: "הפעלה מחדש של התוכנה", text: "PrintClick תיסגר ותיפתח שוב בעוד כ-20 שניות.", ok: "הפעל מחדש" },
+    reboot: { title: "הפעלה מחדש של המחשב", text: "המחשב יופעל מחדש. העמדה תחזור בעוד כמה דקות.", ok: "הפעל מחדש את המחשב" }
+  };
+  document.querySelectorAll("[data-action]").forEach(b => b.addEventListener("click", () => {
+    if (!supports()) { toast("צריך לעדכן את התוכנה בעמדה."); return; }
+    const a = ACTIONS[b.dataset.action];
+    const s = snap();
+    let warn = "";
+    if (["update_now", "restart_app", "reboot"].includes(b.dataset.action) && s.session)
+      warn = "<p class='notice' style='margin:8px 0 0'>יש עכשיו משתמש מחובר (" + esc(s.session.name) + "), ולכן העמדה תסרב. הוצא אותו קודם.</p>";
+    if (b.dataset.action === "logout" && !s.session) warn = "<p class='notice info' style='margin:8px 0 0'>לפי הנתונים האחרונים אין עכשיו משתמש מחובר.</p>";
+    openModal(a.title, data?.station || "", "<p style='margin:0'>" + a.text + "</p>" + warn,
+      () => send("action", { action: b.dataset.action }), a.ok);
+    if (b.dataset.action === "reboot") $("mOk").classList.add("danger");
+  }));
+
+  // ======================= פעולות אחרונות =======================
+  const PROFILE_NAME = id => profName(id) || "פרופיל";
   const KIND_TEXT = {
     add_balance: c => (c.payload.amount > 0 ? "הוספת " : "הורדת ") + money(Math.abs(c.payload.amount)) + " ₪ ל-" + c.payload.username,
     add_user: c => "משתמש חדש: " + c.payload.username + (c.payload.display_name ? " (" + c.payload.display_name + ")" : ""),
     set_blocked: c => (c.payload.blocked ? "חסימת " : "שחרור ") + c.payload.username,
-    reset_password: c => "סיסמה חדשה ל-" + c.payload.username
+    reset_password: c => "סיסמה חדשה ל-" + c.payload.username,
+    edit_user: c => "עריכת המשתמש " + c.payload.username,
+    delete_user: c => "מחיקת המשתמש " + c.payload.username,
+    nedarim_set: c => "משתמש נדרים " + c.payload.username,
+    set_profile: c => (c.payload.profile_id ? "עדכון מחירים: " : "פרופיל חדש: ") + (c.payload.name || ""),
+    delete_profile: c => "מחיקת הפרופיל " + PROFILE_NAME(c.payload.profile_id),
+    set_schedule: c => "שעות כניסה (" + (c.payload.rules || []).length + " זמני חסימה)",
+    set_ad: c => (c.payload.ad_id ? "עדכון הודעה במסך" : "הודעה חדשה במסך") + (c.payload.title ? ": " + c.payload.title : ""),
+    delete_ad: () => "מחיקת הודעה מהמסך",
+    set_settings: c => ("show_ads" in c.payload && Object.keys(c.payload).length === 1) ? (c.payload.show_ads ? "הצגת פאנל ההודעות" : "הסתרת פאנל ההודעות") : "עדכון הגדרות",
+    action: c => (ACTIONS[c.payload.action]?.title || c.payload.action)
   };
   const STATUS_TEXT = { pending: "ממתין לעמדה", done: "בוצע", failed: "נכשל", expired: "פג תוקף" };
-
   function renderHistory() {
     const list = data?.commands || [];
     const el = $("historyList");
     if (list.length === 0) { el.innerHTML = '<div class="empty">עוד לא נשלחו פעולות.</div>'; return; }
     el.innerHTML = list.map(c => {
-      const desc = (KIND_TEXT[c.kind] || (() => c.kind))(c);
+      let desc;
+      try { desc = (KIND_TEXT[c.kind] || (() => c.kind))(c); } catch { desc = c.kind; }
       const res = c.status === "pending" ? STATUS_TEXT.pending : (STATUS_TEXT[c.status] || c.status) + (c.result ? " · " + c.result : "");
       return '<div class="hrow"><span class="t">' + esc(fmtTime(c.created_at)) + '</span><span class="d">' + esc(desc) +
              '</span><span class="r ' + esc(c.status) + '">' + esc(res) + "</span></div>";
     }).join("");
   }
 
-  $("search").addEventListener("input", () => { shown = PAGE; renderUsers(); });
-  $("moreBtn").addEventListener("click", () => { shown += PAGE; renderUsers(); });
+  // ======================= שליחה =======================
+  const ERR = {
+    session: "החיבור פג - היכנס שוב.",
+    bad_amount: "סכום לא תקין (עד 5,000 ₪).",
+    bad_password: "סיסמה לא תקינה.",
+    bad_username: "שם משתמש לא תקין.",
+    bad_payload: "הנתונים לא תקינים.",
+    bad_kind: "הפעולה לא נתמכת בשרת.",
+    too_many_pending: "יש יותר מדי פעולות שממתינות לעמדה. חכה שהעמדה תתחבר."
+  };
+  async function send(kind, payload) {
+    const res = await rpc("ra_command", { p_token: token, p_kind: kind, p_payload: payload });
+    if (res.error === "session") { closeModal(); logout(ERR.session); return null; }
+    if (res.error) return ERR[res.error] || ("שגיאה: " + res.error);
+    return null;
+  }
+  // שליחה בלי חלון (כפתור שמור בטופס)
+  async function quickSend(kind, payload, btn, dirtyKey) {
+    if (btn) btn.disabled = true;
+    try {
+      const err = await send(kind, payload);
+      if (err) { toast(err); return false; }
+      if (dirtyKey) dirty.delete(dirtyKey);
+      toast("נשלח לעמדה. יתבצע תוך דקה.");
+      await refresh();
+      return true;
+    } catch {
+      toast("אין חיבור לשרת. נסה שוב.");
+      return false;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
 
   // ---------- חלונות פעולה ----------
   let modalSubmit = null;
-
-  function openModal(title, who, html, onSubmit, okText) {
+  function openModal(title, whoText, html, onSubmit, okText, extra) {
     $("mTitle").textContent = title;
-    $("mWho").textContent = who || "";
+    $("mWho").textContent = whoText || "";
     $("mBody").innerHTML = html;
     $("mErr").textContent = "";
     $("mOk").textContent = okText || "אישור";
     $("mOk").disabled = false;
+    $("mOk").classList.remove("danger");
+    $("mExtra").innerHTML = "";
+    if (extra) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn small " + (extra.cls || "ghost");
+      b.textContent = extra.text;
+      b.addEventListener("click", extra.onClick);
+      $("mExtra").appendChild(b);
+    }
     modalSubmit = onSubmit;
     $("modalBg").classList.add("show");
-    const first = $("mBody").querySelector("input");
+    const first = $("mBody").querySelector("input:not([type=checkbox]),textarea,select");
     if (first) setTimeout(() => first.focus(), 30);
   }
   function closeModal() { $("modalBg").classList.remove("show"); modalSubmit = null; }
@@ -628,77 +1454,21 @@
     }
   });
 
-  const ERR = {
-    session: "החיבור פג - היכנס שוב.",
-    bad_amount: "סכום לא תקין (עד 5,000 ₪).",
-    bad_password: "סיסמה לא תקינה.",
-    bad_username: "שם משתמש לא תקין.",
-    too_many_pending: "יש יותר מדי פעולות שממתינות לעמדה. חכה שהעמדה תתחבר."
-  };
-  async function send(kind, payload) {
-    const res = await rpc("ra_command", { p_token: token, p_kind: kind, p_payload: payload });
-    if (res.error === "session") { closeModal(); logout(ERR.session); return null; }
-    if (res.error) return ERR[res.error] || ("שגיאה: " + res.error);
-    return null;
-  }
-
-  function findUser(u) { return (data?.snapshot?.users || []).find(x => x.u === u); }
-  const who = u => u.u + (u.n ? " · " + u.n : "") + " · יתרה " + money(u.b) + " ₪";
-
-  $("usersBody").addEventListener("click", e => {
-    const b = e.target.closest("button[data-act]");
-    if (!b) return;
-    const u = findUser(b.dataset.u);
-    if (!u) return;
-    if (b.dataset.act === "hist") { openHistory(u); return; }
-
-    if (b.dataset.act === "bal") {
-      openModal("עדכון יתרה", who(u),
-        '<label for="fAmount">סכום להוספה (₪). להורדה - סכום שלילי, למשל ‎-5</label>' +
-        '<input type="number" id="fAmount" step="0.5" class="ltr" required>' +
-        '<label for="fNote">הערה (לא חובה)</label><input type="text" id="fNote" maxlength="200">',
-        async () => {
-          const amount = Number($("fAmount").value);
-          if (!amount) return "כתוב סכום.";
-          if (u.b + amount < 0) return "אי אפשר להוריד יותר מהיתרה.";
-          return send("add_balance", { username: u.u, amount, note: $("fNote").value.trim() });
-        }, "שלח לעמדה");
-    }
-    else if (b.dataset.act === "block") {
-      const block = !u.bl;
-      openModal(block ? "חסימת משתמש" : "שחרור מחסימה", who(u),
-        "<p style='margin:0 0 8px'>" + (block
-          ? "המשתמש לא יוכל להיכנס לעמדה. היתרה שלו נשמרת. אם הוא מחובר עכשיו - החסימה תחול מהכניסה הבאה."
-          : "המשתמש יוכל להיכנס לעמדה שוב.") + "</p>",
-        () => send("set_blocked", { username: u.u, blocked: block }),
-        block ? "חסום" : "שחרר");
-    }
-    else if (b.dataset.act === "pw") {
-      openModal("סיסמה חדשה", who(u),
-        '<label for="fPw">הסיסמה החדשה</label><input type="text" id="fPw" class="ltr" maxlength="50" required autocomplete="off">',
-        () => {
-          const pw = $("fPw").value.trim();
-          if (!pw) return "כתוב סיסמה.";
-          return send("reset_password", { username: u.u, password: pw });
-        }, "שלח לעמדה");
-    }
-  });
-
   // ---------- היסטוריית שימוש ----------
   let hist = null, histUser = null, histKind = "";
   const LT_TEXT = { n: "נדרים", l: "מקומי", a: "מנהל" };
 
-  async function openHistory(u) {
-    histUser = u; hist = null; histKind = "";
-    $("hTitle").textContent = u ? "היסטוריית שימוש - " + (u.n || u.u) : "היסטוריית שימוש - כל המשתמשים";
+  async function openHistory(username, title) {
+    histUser = username; hist = null; histKind = "";
+    $("hTitle").textContent = username ? "היסטוריית שימוש - " + title : "היסטוריית שימוש - כל המשתמשים";
     $("hWho").textContent = "30 הימים האחרונים";
-    $("hUserCol").style.display = u ? "none" : "";
+    $("hUserCol").style.display = username ? "none" : "";
     document.querySelectorAll("#hFilter .btn").forEach(x => x.classList.toggle("on", x.dataset.k === ""));
     $("hSum").textContent = "";
     $("hBody").innerHTML = '<tr><td colspan="5" class="empty">טוען...</td></tr>';
     $("histBg").classList.add("show");
     try {
-      const res = await rpc("ra_get_history", { p_token: token, p_username: u ? u.u : null });
+      const res = await rpc("ra_get_history", { p_token: token, p_username: username || null });
       if (res.error === "session") { closeHistory(); logout(ERR.session); return; }
       if (res.error) throw new Error(res.error);
       hist = res;
@@ -713,7 +1483,7 @@
   function renderHistTable() {
     if (!hist) return;
     if (!hist.history_at) {
-      $("hBody").innerHTML = '<tr><td colspan="5" class="empty">העמדה עוד לא שלחה היסטוריה. היא נשלחת כל חצי שעה מעמדות בגרסה החדשה.</td></tr>';
+      $("hBody").innerHTML = '<tr><td colspan="5" class="empty">העמדה עוד לא שלחה היסטוריה. היא נשלחת כל חצי שעה.</td></tr>';
       return;
     }
     const all = hist.records || [];
@@ -738,7 +1508,6 @@
         "<td class='num'>" + money(r.a) + "</td></tr>";
     }).join("") + (list.length > 1000 ? '<tr><td colspan="5" class="empty">מוצגות 1000 הרשומות האחרונות.</td></tr>' : "");
   }
-
   $("hFilter").addEventListener("click", e => {
     const b = e.target.closest("button[data-k]");
     if (!b) return;
@@ -750,34 +1519,8 @@
   $("histBg").addEventListener("click", e => { if (e.target === $("histBg")) closeHistory(); });
   $("allHistBtn").addEventListener("click", () => openHistory(null));
 
-  $("addUserBtn").addEventListener("click", () => {
-    openModal("משתמש חדש", "המשתמש יתווסף לעמדה עם פרופיל התשלום הרגיל.",
-      '<div class="two">' +
-        '<div><label for="nU">שם משתמש *</label><input type="text" id="nU" class="ltr" maxlength="100" required></div>' +
-        '<div><label for="nP">סיסמה *</label><input type="text" id="nP" class="ltr" maxlength="50" required autocomplete="off"></div>' +
-      "</div>" +
-      '<label for="nN">שם</label><input type="text" id="nN" maxlength="100">' +
-      '<div class="two">' +
-        '<div><label for="nId">ת.ז</label><input type="text" id="nId" class="ltr" maxlength="20"></div>' +
-        '<div><label for="nPh">טלפון</label><input type="tel" id="nPh" class="ltr" maxlength="30"></div>' +
-      "</div>" +
-      '<label for="nB">יתרה התחלתית (₪)</label><input type="number" id="nB" class="ltr" min="0" step="0.5" value="0">',
-      () => {
-        const username = $("nU").value.trim();
-        const password = $("nP").value.trim();
-        if (!username || !password) return "חובה שם משתמש וסיסמה.";
-        if (findUser(username)) return "שם המשתמש כבר קיים בעמדה.";
-        return send("add_user", {
-          username, password,
-          display_name: $("nN").value.trim(),
-          personal_id: $("nId").value.trim(),
-          phone: $("nPh").value.trim(),
-          balance: Number($("nB").value) || 0
-        });
-      }, "הוסף");
-  });
-
   // ---------- התחלה ----------
+  window.addEventListener("hashchange", () => { if (token) showPage(location.hash.slice(1)); });
   try { const c = localStorage.getItem("pc_ra_code"); if (c) $("code").value = c; } catch {}
   if (token) enterApp();
 })();
