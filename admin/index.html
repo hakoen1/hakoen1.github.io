@@ -909,7 +909,7 @@
         "<td>" + tags.join("") + "</td>" +
         "<td class='actions'>" +
           "<button class='btn small' data-act='bal' data-u='" + esc(u.u) + "'>יתרה</button>" +
-          (supports() ? "<button class='btn ghost small' data-act='edit' data-u='" + esc(u.u) + "'>עריכה</button>" : "") +
+          "<button class='btn ghost small' data-act='edit' data-u='" + esc(u.u) + "'>עריכה</button>" +
           "<button class='btn ghost small' data-act='block' data-u='" + esc(u.u) + "'>" + (u.bl ? "שחרר" : "חסום") + "</button>" +
           "<button class='btn ghost small' data-act='pw' data-u='" + esc(u.u) + "'>סיסמה</button>" +
           "<button class='btn ghost small' data-act='hist' data-u='" + esc(u.u) + "'>היסטוריה</button>" +
@@ -944,6 +944,12 @@
         }, "שלח לעמדה");
     }
     else if (act === "edit") {
+      if (!supports()) {
+        openModal("עריכת משתמש", u.u,
+          "<p style='margin:0'>עריכת פרטי משתמש תעבוד אחרי שהתוכנה בעמדה תתעדכן לגרסה החדשה. " +
+          "בינתיים אפשר מכאן לעדכן יתרה, לחסום ולהחליף סיסמה.</p>", () => null, "הבנתי");
+        return;
+      }
       openModal("עריכת משתמש", u.u,
         '<label for="eN">שם</label><input type="text" id="eN" maxlength="100" value="' + esc(u.n) + '">' +
         '<div class="two">' +
