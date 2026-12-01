@@ -344,7 +344,7 @@
         <button class="btn" id="addUserBtn">+ משתמש חדש</button>
       </div>
       <div class="tools">
-        <input type="text" class="search" id="search" placeholder="חיפוש לפי שם, שם משתמש, ת.ז או טלפון">
+        <input type="text" class="search" id="search" placeholder="חיפוש: שם, ת.ז, טלפון או כתובת">
         <span class="count" id="usersCount"></span>
       </div>
       <div class="table-wrap">
@@ -821,7 +821,7 @@
   // ======================= משתמשים =======================
   function matches(u, q) {
     if (!q) return true;
-    return [u.u, u.n, u.id, u.ph].some(x => String(x || "").toLowerCase().includes(q));
+    return [u.u, u.n, u.id, u.ph, u.ad, u.ct].some(x => String(x || "").toLowerCase().includes(q));
   }
   let sortKey = "u", sortDir = 1;
   const collator = new Intl.Collator("he", { numeric: true, sensitivity: "base" });
@@ -874,8 +874,8 @@
   $("exportBtn").addEventListener("click", () => {
     const list = currentList();
     if (list.length === 0) { toast("אין משתמשים לייצוא."); return; }
-    const rows = [["שם משתמש", "שם", "תעודת זהות", "טלפון", "יתרה", "פרופיל", "חסום", "חינמי"]];
-    for (const u of list) rows.push([u.u, u.n, u.id, u.ph, (Number(u.b) || 0).toFixed(2), profName(u.p) || "ברירת מחדל", u.bl ? "כן" : "לא", u.f ? "כן" : "לא"]);
+    const rows = [["שם משתמש", "שם", "תעודת זהות", "טלפון", "כתובת", "עיר", "יתרה", "פרופיל", "חסום", "חינמי"]];
+    for (const u of list) rows.push([u.u, u.n, u.id, u.ph, u.ad || "", u.ct || "", (Number(u.b) || 0).toFixed(2), profName(u.p) || "ברירת מחדל", u.bl ? "כן" : "לא", u.f ? "כן" : "לא"]);
     downloadCsv(rows, "משתמשים");
     toast("נשמרו " + list.length + " משתמשים לקובץ.");
   });
@@ -955,6 +955,8 @@
         '<div class="two">' +
           '<div><label for="eId">ת.ז</label><input type="text" id="eId" class="ltr" maxlength="20" value="' + esc(u.id) + '"></div>' +
           '<div><label for="ePh">טלפון</label><input type="tel" id="ePh" class="ltr" maxlength="30" value="' + esc(u.ph) + '"></div>' +
+          '<div><label for="eAd">כתובת</label><input type="text" id="eAd" maxlength="100" value="' + esc(u.ad || "") + '"></div>' +
+          '<div><label for="eCt">עיר</label><input type="text" id="eCt" maxlength="50" value="' + esc(u.ct || "") + '"></div>' +
         "</div>" +
         '<label for="eP">פרופיל תשלום</label><select id="eP">' + profileOptions(u.p) + "</select>" +
         '<label class="chk"><input type="checkbox" id="eF"' + (u.f ? " checked" : "") + "> משתמש חינמי (לא משלם על זמן ודפים)</label>",
@@ -963,6 +965,8 @@
           display_name: $("eN").value.trim(),
           personal_id: $("eId").value.trim(),
           phone: $("ePh").value.trim(),
+          address: $("eAd").value.trim(),
+          city: $("eCt").value.trim(),
           profile_id: $("eP").value,
           free: $("eF").checked
         }), "שמור",
@@ -1012,6 +1016,12 @@
         '<div><label for="nId">ת.ז</label><input type="text" id="nId" class="ltr" maxlength="20"></div>' +
         '<div><label for="nPh">טלפון</label><input type="tel" id="nPh" class="ltr" maxlength="30"></div>' +
       "</div>" +
+      (supports()
+        ? '<div class="two">' +
+            '<div><label for="nAd">כתובת</label><input type="text" id="nAd" maxlength="100"></div>' +
+            '<div><label for="nCt">עיר</label><input type="text" id="nCt" maxlength="50"></div>' +
+          "</div>"
+        : "") +
       '<div class="two">' +
         '<div><label for="nB">יתרה התחלתית (₪)</label><input type="number" id="nB" class="ltr" min="0" step="0.5" value="0"></div>' +
         (supports() ? '<div><label for="nPr">פרופיל תשלום</label><select id="nPr">' + profileOptions("") + "</select></div>" : "<div></div>") +
@@ -1029,6 +1039,7 @@
           balance: Number($("nB").value) || 0
         };
         if ($("nPr")) payload.profile_id = $("nPr").value;
+        if ($("nAd")) { payload.address = $("nAd").value.trim(); payload.city = $("nCt").value.trim(); }
         return send("add_user", payload);
       }, "הוסף");
   });
