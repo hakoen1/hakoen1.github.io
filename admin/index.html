@@ -199,6 +199,18 @@
   .hrow .r{font-size:13px;max-width:45%}
   .r.done{color:var(--ok)} .r.failed,.r.expired{color:var(--bad)} .r.pending{color:var(--warn)}
 
+  /* ===== פנייה לתמיכה ===== */
+  .chat{background:var(--paper2);border:1px solid var(--rule);border-radius:4px;padding:16px;max-height:56vh;overflow-y:auto;margin-bottom:14px}
+  .msg{max-width:78%;margin:0 0 12px;padding:10px 14px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
+  .msg.me{margin-left:auto;background:var(--goldbg);border:1px solid #ecd9ae;border-top-right-radius:2px}
+  .msg.them{margin-right:auto;background:#fff;border:1px solid var(--rule);border-top-left-radius:2px}
+  .msg .meta{font-size:12px;color:var(--muted);margin-top:4px;white-space:normal}
+  .msg .who{font-weight:700;font-size:13px;margin-bottom:2px;color:var(--ink2)}
+  .msg.them .who{color:var(--ok)}
+  .compose textarea{min-height:110px}
+  .compose .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .compose .chk{margin:0}
+
   /* ===== היסטוריית שימוש ===== */
   .modal.wide{width:760px;max-height:88vh;display:flex;flex-direction:column}
   .hist-sum{font-size:14px;color:var(--ink2);margin:0 0 10px}
@@ -299,6 +311,7 @@
       <a data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>הגדרות</a>
       <div class="sep"></div>
       <a data-page="actions"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>פעולות בעמדה</a>
+      <a data-page="support"><svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>פנייה לתמיכה<span class="badge" id="badgeSupport" style="display:none"></span></a>
       <a data-page="log"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>פעולות אחרונות<span class="badge" id="badgePending" style="display:none"></span></a>
     </nav>
   </aside>
@@ -503,6 +516,24 @@
       </div>
     </section>
 
+    <!-- ========== פנייה לתמיכה ========== -->
+    <section class="page" id="page-support">
+      <div class="page-head">
+        <h1>פנייה לתמיכה</h1>
+        <div class="sub">שאלה, בקשה או תקלה - נשלחת לתמיכה של PrintClick. התשובות מופיעות כאן וגם בחלון הניהול של העמדה ("הודעות מהתמיכה").</div>
+      </div>
+      <div class="chat" id="chat"><div class="empty">טוען...</div></div>
+      <form class="card compose" id="supportForm" autocomplete="off">
+        <label for="supportText">ההודעה</label>
+        <textarea id="supportText" maxlength="2000" placeholder="כתוב כאן מה צריך. אם זו תקלה - מה קרה ומתי."></textarea>
+        <div class="row">
+          <button class="btn" type="submit" id="supportSend">שלח</button>
+          <label class="chk"><input type="checkbox" id="supportLog"> לצרף את יומן העמדה</label>
+          <span class="mut" style="font-size:13px;color:var(--muted)">היומן נשלח מהעמדה עצמה, תוך דקה, כשהיא מחוברת. מומלץ כשמדווחים על תקלה.</span>
+        </div>
+      </form>
+    </section>
+
     <!-- ========== פעולות אחרונות ========== -->
     <section class="page" id="page-log">
       <div class="page-head">
@@ -560,7 +591,7 @@
   const KEY = "sb_publishable_ybVkhXxMXbXzZgc5MIQwGA_PEfB9LeW";
   const REFRESH_MS = 20000;
   const PAGE = 150;
-  const PAGES = ["overview", "users", "nedarim", "prices", "schedule", "messages", "settings", "actions", "log"];
+  const PAGES = ["overview", "users", "nedarim", "prices", "schedule", "messages", "settings", "actions", "support", "log"];
 
   const $ = id => document.getElementById(id);
   let token = sessionStorage.getItem("pc_ra_token") || "";
@@ -620,11 +651,14 @@
     if (!PAGES.includes(p)) p = "overview";
     page = p;
     document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.page === p));
+    // בטלפון הכרטיסיות בפס גלילה - מוודאים שהכרטיסייה הפעילה נראית
+    try { document.querySelector("#nav a.on")?.scrollIntoView({ block: "nearest", inline: "center" }); } catch {}
     document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id === "page-" + p));
     if (location.hash !== "#" + p) history.replaceState(null, "", "#" + p);
     // מעבר לשונית - הטפסים נטענים מחדש מהעמדה
     dirty.clear();
     if (data) render();
+    if (p === "support" && token) { renderSupport._shown = false; renderSupport(); refreshSupport(true); }
     window.scrollTo(0, 0);
   }
   $("nav").addEventListener("click", e => {
@@ -699,6 +733,7 @@
       if (res.error === "session") { logout("החיבור פג. היכנס שוב."); return; }
       data = res;
       render();
+      refreshSupport();
     } catch {
       $("stale").textContent = "אין חיבור לשרת - מנסה שוב...";
     }
@@ -1390,6 +1425,75 @@
              '</span><span class="r ' + esc(c.status) + '">' + esc(res) + "</span></div>";
     }).join("");
   }
+
+  // ======================= פנייה לתמיכה =======================
+  let supportTick = 0, support = null;
+  async function refreshSupport(force) {
+    // הצ'אט נטען כשהלשונית פתוחה; אחרת רק כל דקה, בשביל מספר התשובות שלא נקראו
+    const open = page === "support";
+    if (!force && !open && (supportTick++ % 3) !== 0) return;
+    try {
+      const res = await rpc("ra_support_get", { p_token: token, p_mark_read: open });
+      if (res.error) return;
+      support = res;
+      const unread = open ? 0 : (res.unread || 0);
+      $("badgeSupport").style.display = unread ? "" : "none";
+      $("badgeSupport").textContent = unread;
+      if (open) renderSupport();
+    } catch {}
+  }
+  function renderSupport() {
+    const el = $("chat");
+    if (!support) { el.innerHTML = '<div class="empty">טוען...</div>'; return; }
+    const items = []
+      .concat((support.sent || []).map(m => ({ at: m.at, me: true, text: m.text, log: m.has_log })))
+      .concat((support.replies || []).map(r => ({ at: r.at, me: false, text: r.body })))
+      .sort((a, b) => new Date(a.at) - new Date(b.at));
+    // פנייה עם יומן שהעמדה עוד לא שלחה
+    const waiting = (data?.commands || []).filter(c => c.kind === "action" && c.payload?.action === "send_log" && c.payload?.note && c.status === "pending");
+    for (const c of waiting) items.push({ at: c.created_at, me: true, text: c.payload.note, log: true, pending: true });
+    if (items.length === 0) { el.innerHTML = '<div class="empty">עוד אין פניות. כתוב למטה ושלח.</div>'; return; }
+    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+    el.innerHTML = items.map(m =>
+      '<div class="msg ' + (m.me ? "me" : "them") + '">' +
+        '<div class="who">' + (m.me ? "אתה" : "תמיכת PrintClick") + "</div>" +
+        esc(m.text) +
+        '<div class="meta">' + esc(fmtTime(m.at)) +
+          (m.log ? ' · <span class="tag pf">יומן מצורף</span>' : "") +
+          (m.pending ? ' <span class="tag pending">ממתין שהעמדה תשלח את היומן</span>' : "") +
+        "</div></div>").join("");
+    if (atBottom || !renderSupport._shown) el.scrollTop = el.scrollHeight;
+    renderSupport._shown = true;
+  }
+  $("supportForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const text = $("supportText").value.trim();
+    if (!text) { toast("כתוב את ההודעה."); return; }
+    $("supportSend").disabled = true;
+    const withLog = $("supportLog").checked;
+    try {
+      let err;
+      if (withLog) {
+        if (!supports()) { toast("צירוף יומן מהאתר יעבוד אחרי שהתוכנה בעמדה תתעדכן. אפשר לשלוח בלי יומן."); return; }
+        err = await send("action", { action: "send_log", note: text });
+      } else {
+        const res = await rpc("ra_support_send", { p_token: token, p_text: text });
+        if (res.error === "session") { logout(ERR.session); return; }
+        err = res.error ? ({ rate_limited: "נשלחו יותר מדי פניות היום. נסה מחר, או התקשר.", no_station: "העמדה עוד לא התחברה לשרת.", bad_text: "ההודעה ארוכה מדי." }[res.error] || "שגיאה: " + res.error) : null;
+      }
+      if (err) { toast(err); return; }
+      $("supportText").value = "";
+      $("supportLog").checked = false;
+      toast(withLog ? "נשלח. העמדה תצרף את היומן תוך דקה." : "הפנייה נשלחה לתמיכה.");
+      await refresh();
+      renderSupport._shown = false;
+      await refreshSupport(true);
+    } catch {
+      toast("אין חיבור לשרת. נסה שוב.");
+    } finally {
+      $("supportSend").disabled = false;
+    }
+  });
 
   // ======================= שליחה =======================
   const ERR = {
