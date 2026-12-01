@@ -947,7 +947,7 @@
       if (!supports()) {
         openModal("עריכת משתמש", u.u,
           "<p style='margin:0'>עריכת פרטי משתמש תעבוד אחרי שהתוכנה בעמדה תתעדכן לגרסה החדשה. " +
-          "בינתיים אפשר מכאן לעדכן יתרה, לחסום ולהחליף סיסמה.</p>", () => null, "הבנתי");
+          "בינתיים אפשר מכאן לעדכן יתרה, לחסום ולהחליף סיסמה.</p>", () => false, "הבנתי");
         return;
       }
       openModal("עריכת משתמש", u.u,
@@ -1450,6 +1450,7 @@
     $("mOk").disabled = true;
     try {
       const err = await modalSubmit();
+      if (err === false) { closeModal(); return; }   // חלון הסבר בלבד - לא נשלח כלום
       if (err) { $("mErr").textContent = err; return; }
       closeModal();
       toast("נשלח לעמדה. יתבצע תוך דקה.");
