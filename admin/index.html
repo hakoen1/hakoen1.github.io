@@ -598,6 +598,9 @@
   let data = null;          // התשובה האחרונה מהשרת
   let shown = PAGE;
   let timer = null;
+  let openedAt = null;      // זמן השרת בכניסה לאתר - לזיהוי "מעדכן מהעמדה..."
+  let viewerWasActive = false;
+  let hiddenAt = 0;
   let page = "overview";
 
   // ---------- שרת ----------
@@ -709,6 +712,7 @@
     closeHistory();
     closeModal();
     data = null;
+    openedAt = null;
     $("appView").style.display = "none";
     $("loginView").style.display = "";
     $("logoutBtn").style.display = "none";
@@ -727,10 +731,25 @@
   }
 
   // ---------- טעינה ----------
+  // העמדה שולחת נתונים רק כשמישהו צופה באתר. כשהלשונית מוסתרת לא פונים
+  // לשרת, וכשחוזרים אליה - מרעננים מיד.
+  document.addEventListener("visibilitychange", () => {
+    if (!token) return;
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt > 3 * 60000) openedAt = null;   // העמדה כבר הפסיקה לשלוח
+    hiddenAt = 0;
+    refresh();
+  });
+
   async function refresh() {
+    if (document.hidden) return;
     try {
-      const res = await rpc("ra_get", { p_token: token });
+      // מורידים את תמונת המצב רק אם היא השתנתה מאז הפעם הקודמת
+      const since = data && data.snapshot && data.snapshot_at ? data.snapshot_at : null;
+      const res = await rpc("ra_get", since ? { p_token: token, p_since: since } : { p_token: token });
       if (res.error === "session") { logout("החיבור פג. היכנס שוב."); return; }
+      if (res.unchanged && data) res.snapshot = data.snapshot;
+      if (!openedAt) { openedAt = res.now; viewerWasActive = !!res.viewer_was_active; }
       data = res;
       render();
       refreshSupport();
@@ -806,7 +825,14 @@
     $("stUsers").textContent = users.length.toLocaleString("he-IL");
     $("stBalance").textContent = "סך היתרות " + money(s.total_balance) + " ₪";
 
-    $("stale").textContent = data.snapshot_at ? "הנתונים מהעמדה עודכנו " + fmtTime(data.snapshot_at) + ". הדף מתרענן לבד." : "";
+    // עמדה בגרסה חדשה שולחת נתונים רק כשמישהו צופה - עד שמגיעים נתונים עדכניים
+    const t = x => x ? new Date(x).getTime() : 0;
+    const waiting = openedAt && !viewerWasActive && (Number(s.features) || 0) >= 3 &&
+      seenMin !== null && seenMin < 3 && t(data.snapshot_at) < t(openedAt) &&
+      t(data.now) - t(openedAt) < 150000;
+    $("stale").textContent = waiting
+      ? "מעדכן מהעמדה... (עד דקה). בינתיים מוצגים הנתונים האחרונים שנשמרו" + (data.snapshot_at ? " (" + fmtTime(data.snapshot_at) + ")" : "") + "."
+      : (data.snapshot_at ? "הנתונים מהעמדה עודכנו " + fmtTime(data.snapshot_at) + ". הדף מתרענן לבד." : "");
 
     const pu = Object.keys(pendingByUser()).length;
     $("badgeUsers").style.display = pu ? "" : "none";
