@@ -71,7 +71,7 @@ select,.tools input{min-height:44px;border:1.5px solid var(--line);border-radius
  <button role="tab" data-tab="food">הכנת אוכל</button>
  <button role="tab" data-tab="friday">קניות ויום שישי</button>
  <button role="tab" data-tab="shabbat">עבודה במהלך השבת</button>
- <button role="tab" data-tab="fam">שיוך שמות למשפחות</button>
+ <button role="tab" data-tab="fam">משפחות</button>
  <button role="tab" data-tab="out">דף לכל משפחה</button>
 </nav>
 <div class="tools" id="tools">
@@ -101,6 +101,13 @@ td.x{width:52px}td.x button{border:0;min-height:42px;padding:0 8px;color:var(--m
 tr.mine td{background:light-dark(#fdf1d6,#33270f)}
 tr.hide{display:none}
 .add{margin-top:8px;border-style:dashed}
+.pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:3px 0}
+.chip{display:inline-flex;align-items:center;background:var(--wine2);color:light-dark(#fff,#1a0d12);border-radius:999px;padding:2px 2px 2px 0;padding-inline-start:12px;font-weight:700;font-size:15px;line-height:1.2}
+.chip button{min-height:32px;border:0;color:inherit;padding:0 9px;font-size:18px;font-weight:400}
+.chip.bad{background:var(--gold);color:#2a1a10}
+.pick select{min-height:40px;font-size:15px;border:1.5px solid var(--line);border-radius:999px;background:var(--field);padding:0 10px;max-width:100%}
+.pick select.none{border:1.5px dashed var(--gold);background:light-dark(#fff4d8,#3a2c10)}
+.fadd{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}.fadd input{flex:1 1 200px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);padding:0 12px;font-size:16px}
 .empty{color:var(--mut);padding:20px 0}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;padding-top:10px;font-size:13px;color:var(--mut)}.stack td.x{padding-inline-start:0;width:auto}.stack td.x::before{display:none}.stack tr{border-bottom:1px solid var(--line)}}
 </style>
@@ -146,23 +153,23 @@ const T={
 };
 const STOP=new Set(['ילדים','מטבל','אורח','למארח','כולם','את','של','עם','גם']);
 const words=t=>String(t||'').split(/[^א-תa-zA-Z"״׳']+/).map(w=>w.replace(/^["'״׳]+|["'״׳]+$/g,'')).filter(w=>w.length>=2&&!STOP.has(w));
-const everyone=t=>/כולם/.test(t||'');
+const everyone=t=>String(t||'').split(',').some(s=>s.trim()==='כולם');
 // 'חיה ובלומי' – ו' החיבור לפני שם שני נחתכת
 const ntok=t=>words(t).map((w,i)=>i>0&&w[0]==='ו'&&w.length>=3?w.slice(1):w);
 
-function allNames(){
- const raw=new Set();
- for(const k of KS)for(const r of S[k])for(const w of ntok(r.who))raw.add(w);
- const out=new Set(Object.keys(S.fam).filter(n=>String(S.fam[n]||'').trim()));
- for(const w of raw){if(w[0]==='ו'&&(raw.has(w.slice(1))||out.has(w.slice(1))))continue;out.add(w)}
- return [...out].sort((a,b)=>a.localeCompare(b,'he'));
-}
-const famOf=n=>String(S.fam[n]||'').trim()||n;
-function namesIn(t,names){const set=new Set(names),r=[];for(const w of ntok(t)){const n=set.has(w)?w:(w[0]==='ו'&&set.has(w.slice(1))?w.slice(1):null);if(n&&!r.includes(n))r.push(n)}return r}
-function families(){const names=allNames(),m=new Map();for(const n of names){const f=famOf(n);if(!m.has(f))m.set(f,[]);m.get(f).push(n)}return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0],'he'))}
-function rowFam(r,f,names){if(everyone(r.who))return true;return namesIn(r.who,names).some(n=>famOf(n)===f)}
-function famData(f){const names=allNames(),o={};for(const k of KS)o[k]=S[k].filter(r=>rowFam(r,f,names));return o}
-function partners(r,f,names){return namesIn(r.who,names).filter(n=>famOf(n)!==f)}
+// רשימת המשפחות נשמרת בהנחיות תחת המפתח families (שורה לכל משפחה)
+const famList=()=>String(S.notes.families||'').split('\n').map(s=>s.trim()).filter(Boolean);
+const whoList=t=>String(t||'').split(',').map(s=>s.trim()).filter(Boolean);
+function allNames(){return famList()}
+function families(){const l=famList(),extra=[];for(const k of KS)for(const r of S[k])for(const w of whoList(r.who))if(w!=='כולם'&&!l.includes(w)&&!extra.includes(w))extra.push(w);return [...l,...extra].map(f=>[f,[]])}
+function rowFam(r,f){const w=whoList(r.who);return w.includes(f)||w.includes('כולם')}
+function famData(f){const o={};for(const k of KS)o[k]=S[k].filter(r=>rowFam(r,f));return o}
+function partners(r,f){return whoList(r.who).filter(x=>x!==f&&x!=='כולם')}
+function picker(k,r){const w=whoList(r.who),l=famList();
+ const opts=l.filter(f=>!w.includes(f)).map(f=>`<option>${esc(f)}</option>`).join('')+(w.includes('כולם')?'':'<option>כולם</option>');
+ return `<div class="pick">${w.map(f=>`<span class="chip${f==='כולם'||l.includes(f)?'':' bad'}">${esc(f)}<button data-unwho="${esc(f)}" data-t="${k}" data-id="${esc(r.id)}" aria-label="הסרת ${esc(f)}">×</button></span>`).join('')}<select class="${w.length?'':'none'}" data-addwho="1" data-t="${k}" data-id="${esc(r.id)}" aria-label="בחירת משפחה"><option value="">${w.length?'+ עוד משפחה':(l.length?'בחירת משפחה…':'אין עדיין משפחות')}</option>${opts}</select></div>`}
+function setWho(k,id,list){const r=findRow(k,id);if(!r)return;r.who=list.join(', ');queueCell(k,id,'who',r.who,true);render()}
+function saveFams(list){S.notes.families=list.join('\n');queueMeta('notes','families',S.notes.families,true)}
 
 let tab=ls.get('shabbat-tab')||'food';
 let hl='',q='',pick=ls.get('shabbat-pick')||'';
@@ -176,7 +183,7 @@ function hlOptions(){const fs=families();$('#hl').innerHTML='<option value="">�
 
 function groups(k){const g=T[k].group,order=[];for(const r of S[k])if(!order.includes(r[g]))order.push(r[g]);return order}
 function renderTable(k){
- const c=T[k],names=allNames();
+ const c=T[k];
  let h=`<textarea class="lead" data-note="${c.note}" rows="2" aria-label="הנחיה">${esc(S.notes[c.note]||'')}</textarea>`;
  const gs=groups(k);
  if(!gs.length)h+=`<p class="empty">${live?'אין עדיין שורות בלשונית הזו.':'טוען…'}</p>`;
@@ -184,32 +191,31 @@ function renderTable(k){
   h+=`<div class="grp"><input data-grp="${esc(g)}" data-t="${k}" value="${esc(g)}" aria-label="${c.gLabel}"><small>${S[k].filter(r=>r[c.group]===g).length} שורות</small></div>`;
   h+=`<div class="scroll"><table class="stack"><thead><tr>${c.cols.map(x=>`<th>${x[1]}</th>`).join('')}<th></th></tr></thead><tbody>`;
   for(const r of S[k]){if(r[c.group]!==g)continue;
-   const mine=hl&&rowFam(r,hl,names),txt=c.cols.map(x=>r[x[0]]||'').join(' ')+' '+g;
+   const mine=hl&&rowFam(r,hl),txt=c.cols.map(x=>r[x[0]]||'').join(' ')+' '+g;
    const hide=q&&!txt.includes(q);
-   h+=`<tr class="${mine?'mine':''}${hide?' hide':''}">`+c.cols.map(([key,lab,t])=>`<td data-l="${lab}" class="${t==='who'?'who':''}">${t==='area'?`<textarea rows="1" data-t="${k}" data-id="${esc(r.id)}" data-k="${key}" aria-label="${lab}">${esc(r[key])}</textarea>`:`<input data-t="${k}" data-id="${esc(r.id)}" data-k="${key}" value="${esc(r[key])}" aria-label="${lab}"${t==='who'?' placeholder="לא שובץ" list="dl-names"':''}>`}</td>`).join('')+`<td class="x"><button data-del="${esc(r.id)}" data-t="${k}" aria-label="מחיקת שורה">מחיקה</button></td></tr>`;
+   h+=`<tr class="${mine?'mine':''}${hide?' hide':''}">`+c.cols.map(([key,lab,t])=>`<td data-l="${lab}" class="${t==='who'?'who':''}">${t==='who'?picker(k,r):t==='area'?`<textarea rows="1" data-t="${k}" data-id="${esc(r.id)}" data-k="${key}" aria-label="${lab}">${esc(r[key])}</textarea>`:`<input data-t="${k}" data-id="${esc(r.id)}" data-k="${key}" value="${esc(r[key])}" aria-label="${lab}"${t==='who'?' placeholder="לא שובץ" list="dl-names"':''}>`}</td>`).join('')+`<td class="x"><button data-del="${esc(r.id)}" data-t="${k}" aria-label="מחיקת שורה">מחיקה</button></td></tr>`;
   }
   h+=`</tbody></table></div><button class="add" data-add="${esc(g)}" data-t="${k}">+ ${c.addLabel}</button>`;
  }
  h+=`<div style="margin-top:26px"><button class="add" data-newgrp="${k}">+ ${c.gLabel} חדשה</button></div>`;
- h+=`<datalist id="dl-names">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
  return h;
 }
 function renderFam(){
- const names=allNames(),fs=families();
- const cnt=n=>KS.reduce((a,k)=>a+S[k].filter(r=>namesIn(r.who,names).includes(n)).length,0);
- return `<p class="hint">כל שם שמופיע בשיבוצים מופיע כאן. בני אותה משפחה (למשל בעל ואשה) – כתבו לשניהם אותו שם משפחה, והדף של המשפחה יאסוף את כל התפקידים של שניהם. שם שלא שויך נחשב משפחה בפני עצמה.</p>
- <div class="fam-grid"><div>${names.length?`<div class="scroll"><table class="stack"><thead><tr><th>שם בשיבוצים</th><th>משפחה</th><th>שיבוצים</th></tr></thead><tbody>${names.map(n=>`<tr class="${hl&&famOf(n)===hl?'mine':''}"><td data-l="שם"><input value="${esc(n)}" readonly tabindex="-1" style="font-weight:700"></td><td data-l="משפחה"><input data-fam="${esc(n)}" value="${esc(S.fam[n]||'')}" placeholder="${esc(n)}" list="dl-fams"></td><td data-l="שיבוצים" style="padding-top:12px">${cnt(n)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">עדיין אין שמות בשיבוצים. כשמישהו ירשום את עצמו באחת הלשוניות, השם יופיע כאן.</p>'}
- <p class="hint" style="margin-top:14px">שם חדש שנכתב באחת הטבלאות מופיע כאן אוטומטית.</p></div>
- <div><h2 style="font-size:24px;margin-bottom:10px;color:var(--wine2)">${fs.length} משפחות</h2><div class="fcards">${fs.map(([f,ns])=>card(f,ns)).join('')}</div></div></div>
- <datalist id="dl-fams">${fs.map(([f])=>`<option value="${esc(f)}">`).join('')}</datalist>`;
+ const l=famList(),cnt=f=>KS.reduce((a,k)=>a+S[k].filter(r=>whoList(r.who).includes(f)).length,0);
+ return `<p class="hint">כאן רושמים את כל המשפחות. בלשוניות האחרות בוחרים מהרשימה הזו מי לוקח כל מאכל, משימה ותפקיד. אפשר לשבץ כמה משפחות לאותה שורה, או "כולם".</p>
+ <div class="fam-grid"><div>
+ <form id="fadd" class="fadd"><input id="fnew" placeholder="שם משפחה חדשה" aria-label="שם משפחה חדשה" autocomplete="off"><button class="pri" type="submit">הוספת משפחה</button></form>
+ ${l.length?`<table class="stack"><thead><tr><th>משפחה</th><th>שיבוצים</th><th></th></tr></thead><tbody>${l.map((f,i)=>`<tr class="${hl===f?'mine':''}"><td data-l="משפחה"><input data-fname="${i}" value="${esc(f)}" aria-label="שם המשפחה"></td><td data-l="שיבוצים" style="padding-top:12px">${cnt(f)}</td><td class="x"><button data-fdel="${i}" aria-label="מחיקת משפחה">מחיקה</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">עדיין אין משפחות ברשימה. כתבו שם משפחה ולחצו "הוספת משפחה".</p>'}
+ </div>
+ <div><h2 style="font-size:24px;margin-bottom:10px;color:var(--wine2)">${l.length} משפחות</h2><div class="fcards">${families().map(([f])=>card(f,[])).join('')}</div></div></div>`;
 }
-function card(f,ns,sel){const d=famData(f);return `<button class="fc" data-pick="${esc(f)}" aria-pressed="${sel?'true':'false'}"><h3>${esc(f)}</h3><small>${esc(ns.join(', '))}</small><div class="n"><span><b>${d.food.length}</b> אוכל</span><span><b>${d.friday.length}</b> שישי</span><span><b>${d.shabbat.length}</b> בשבת</span></div></button>`}
+function card(f,ns,sel){const d=famData(f);return `<button class="fc" data-pick="${esc(f)}" aria-pressed="${sel?'true':'false'}"><h3>${esc(f)}</h3>${ns.length?`<small>${esc(ns.join(', '))}</small>`:''}<div class="n"><span><b>${d.food.length}</b> אוכל</span><span><b>${d.friday.length}</b> שישי</span><span><b>${d.shabbat.length}</b> בשבת</span></div></button>`}
 
 function sheetHTML(f){
- const names=allNames(),d=famData(f),ns=families().find(x=>x[0]===f)?.[1]||[];
- const pt=r=>{const p=partners(r,f,names);return everyone(r.who)?' (כולם)':p.length?` (יחד עם ${esc(p.join(', '))})`:''};
+ const d=famData(f);
+ const pt=r=>{const p=partners(r,f);return everyone(r.who)?' (כולם)':p.length?` (יחד עם ${esc(p.join(', '))})`:''};
  const by=(arr,g)=>{const m=new Map();for(const r of arr){if(!m.has(r[g]))m.set(r[g],[]);m.get(r[g]).push(r)}return [...m]};
- let h=`<h2>${esc(TITLE)} – ${esc(f)}</h2><div class="meta">${esc(ns.join(', '))}</div>`;
+ let h=`<h2>${esc(TITLE)} – ${esc(f)}</h2>`;
  h+=`<h3>מה מכינים (${d.food.length})</h3>`;
  h+=d.food.length?'<ul>'+d.food.map(r=>`<li><b>${esc(r.item)}</b> – ${esc(r.cat)}${pt(r)}${r.lastNote?`<br><span class="meta">משנה שעברה: ${esc(r.lastNote)}</span>`:''}</li>`).join('')+'</ul>':'<p class="meta">אין שיבוץ</p>';
  h+=`<h3>קניות ועבודה ביום שישי (${d.friday.length})</h3>`;
@@ -219,8 +225,8 @@ function sheetHTML(f){
  return h;
 }
 function sheetText(f){
- const names=allNames(),d=famData(f);
- const pt=r=>{const p=partners(r,f,names);return everyone(r.who)?' (כולם)':p.length?` (יחד עם ${p.join(', ')})`:''};
+ const d=famData(f);
+ const pt=r=>{const p=partners(r,f);return everyone(r.who)?' (כולם)':p.length?` (יחד עם ${p.join(', ')})`:''};
  let t=`*${TITLE} – ${f}*\n\n*מה מכינים:*\n`;
  t+=d.food.map(r=>`• ${r.item} – ${r.cat}${pt(r)}${r.lastNote?`\n   משנה שעברה: ${r.lastNote}`:''}`).join('\n')||'—';
  t+=`\n\n*קניות ועבודה ביום שישי:*\n`+(d.friday.map(r=>`• ${r.task}${pt(r)}${r.note?` – ${r.note}`:''}`).join('\n')||'—');
@@ -235,7 +241,7 @@ function renderOut(){
  ${pick?`<div class="sheet" id="sheet">${sheetHTML(pick)}<div class="acts"><button class="pri" data-copy>העתקת טקסט לשליחה</button><button data-dl="one" class="dlb">הורדה כקובץ Word</button><button data-dl="all" class="dlb">הורדת כל המשפחות בקובץ אחד</button></div><p class="meta" id="dlmsg"></p></div>`:'<p class="empty">אין עדיין שמות בשיבוצים.</p>'}`;
 }
 
-const fkey=el=>['t','id','k','grp','note','fam'].map(x=>el.dataset[x]??'').join('|');
+const fkey=el=>['t','id','k','grp','note','fam','fname'].map(x=>el.dataset[x]??'').join('|');
 function render(){
  const a=document.activeElement,keep=a&&root.querySelector('#main')?.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)?{key:fkey(a),val:a.value,s:a.selectionStart,e:a.selectionEnd}:null;
  root.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
@@ -291,18 +297,23 @@ root.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value.trim();
 root.addEventListener('change',e=>{const el=e.target;
  if(el.id==='hl'){hl=el.value;render();return}
  if(!canWrite)return;
+ if(el.dataset.addwho){const v=el.value;if(!v)return;const r=findRow(el.dataset.t,el.dataset.id);if(r){const w=whoList(r.who);if(!w.includes(v))w.push(v);setWho(el.dataset.t,el.dataset.id,w)}return}
+ if(el.dataset.fname!==undefined){const l=famList(),i=+el.dataset.fname,old=l[i],nv=el.value.trim().replace(/[,\n]/g,' ');if(!nv||nv===old){render();return}if(l.includes(nv)){toast('כבר יש משפחה בשם הזה');render();return}l[i]=nv;saveFams(l);for(const k of KS)for(const r of S[k]){const w=whoList(r.who);const j=w.indexOf(old);if(j>=0){w[j]=nv;r.who=w.join(', ');queueCell(k,r.id,'who',r.who,true)}}if(hl===old)hl=nv;if(pick===old)pick=nv;render();return}
  if(el.dataset.id!==undefined&&el.dataset.k){queueCell(el.dataset.t,el.dataset.id,el.dataset.k,el.value,true);if(el.dataset.k==='who'){stats();hlOptions()}}
  else if(el.dataset.note)queueMeta('notes',el.dataset.note,el.value,true);
  else if(el.dataset.fam!==undefined){queueMeta('fam',el.dataset.fam,el.value.trim(),true);stats();hlOptions()}
  else if(el.dataset.grp!==undefined){const k=el.dataset.t,g=T[k].group,v=el.value.trim()||el.dataset.grp;if(v===el.dataset.grp)return;for(const r of S[k])if(r[g]===el.dataset.grp){r[g]=v;setField(r.id,g,v)}render()}
 });
 let clrMode=[];
+root.addEventListener('submit',e=>{if(e.target.id!=='fadd')return;e.preventDefault();const i=$('#fnew'),v=i.value.trim().replace(/[,\n]/g,' ');if(!v)return;const l=famList();if(l.includes(v)){toast('כבר יש משפחה בשם הזה');return}l.push(v);saveFams(l);render();$('#fnew')?.focus()});
 root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){tab=b.dataset.tab;ls.set('shabbat-tab',tab);q='';$('#q').value='';render();return}
  if(b.dataset.pick!==undefined){pick=b.dataset.pick;ls.set('shabbat-pick',pick);if(tab!=='out'){tab='out';ls.set('shabbat-tab',tab)}render();$('#sheet')?.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(b.dataset.copy!==undefined){navigator.clipboard.writeText(sheetText(pick)).then(()=>toast('הטקסט הועתק – אפשר להדביק בהודעה'),()=>toast('ההעתקה נחסמה בדפדפן הזה'));return}
  if(b.dataset.dl){download(b.dataset.dl);return}
  if(!canWrite)return;
+ if(b.dataset.unwho!==undefined){const r=findRow(b.dataset.t,b.dataset.id);if(r)setWho(b.dataset.t,b.dataset.id,whoList(r.who).filter(x=>x!==b.dataset.unwho));return}
+ if(b.dataset.fdel!==undefined){const l=famList(),i=+b.dataset.fdel,f=l[i];const back=[];for(const k of KS)for(const r of S[k]){const w=whoList(r.who);if(w.includes(f)){back.push([k,r.id,r.who]);r.who=w.filter(x=>x!==f).join(', ');queueCell(k,r.id,'who',r.who,true)}}l.splice(i,1);saveFams(l);render();toast(back.length?`המשפחה נמחקה (והוסרה מ-${back.length} שיבוצים)`:'המשפחה נמחקה',()=>{const l2=famList();l2.splice(i,0,f);saveFams(l2);for(const [k,id,w] of back){const r=findRow(k,id);if(r){r.who=w;queueCell(k,id,'who',w,true)}}render()});return}
  if(b.dataset.del!==undefined){const k=b.dataset.t,id=b.dataset.del,i=S[k].findIndex(r=>r.id===id);if(i<0)return;const [row]=S[k].splice(i,1);delRow(id);render();toast('השורה נמחקה',()=>{S[k].splice(i,0,row);insRow(k,id,row.ord,dataOf(k,row));render()});return}
  if(b.dataset.add!==undefined){const k=b.dataset.t,g=T[k].group,ord=ordAfter(k,b.dataset.add),id=newId();const row={[g]:b.dataset.add,ord};T[k].cols.forEach(([c])=>row[c]='');let li=-1;S[k].forEach((r,i)=>{if(r[g]===b.dataset.add)li=i});S[k].splice(li+1,0,{...row,id});insRow(k,id,ord,dataOf(k,row));render();root.querySelector(`[data-id="${id}"]`)?.focus();return}
  if(b.dataset.newgrp){const k=b.dataset.newgrp,g=T[k].group;let n='חדשה',i=1;while(groups(k).includes(n))n='חדשה '+(++i);const ord=S[k].reduce((m,r)=>Math.max(m,+r.ord||0),0)+10,id=newId();const row={[g]:n,ord};T[k].cols.forEach(([c])=>row[c]='');S[k].push({...row,id});insRow(k,id,ord,dataOf(k,row));render();const inp=root.querySelector(`[data-grp="${n}"]`);inp?.focus();inp?.select();return}
@@ -310,7 +321,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(b.id==='no'){$('#ask').hidden=true;return}
  if(b.id==='yes'){
   const back=[];for(const k of clrMode)for(const r of S[k])if(String(r.who||'')){back.push([k,r.id,r.who]);r.who='';setField(r.id,'who','')}
-  let famBack=null;if(clrMode.length>1){famBack=S.fam;S.fam={};wr('meta',()=>api('shabbat_meta?board=eq.'+BOARD,{method:'PATCH',body:JSON.stringify({fam:{}})}))}
+  let famBack=null;
   render();toast('השמות נמחקו',()=>{for(const [k,id,w] of back){const r=findRow(k,id);if(r){r.who=w;setField(id,'who',w)}}if(famBack){S.fam=famBack;wr('meta',()=>api('shabbat_meta?board=eq.'+BOARD,{method:'PATCH',body:JSON.stringify({fam:S.fam})}))}render()});return}
 });
 
