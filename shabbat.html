@@ -332,7 +332,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(!canWrite)return;
  if(b.dataset.unwho!==undefined){const r=findRow(b.dataset.t,b.dataset.id);if(r)setWho(b.dataset.t,b.dataset.id,whoList(r.who).filter(x=>x!==b.dataset.unwho));return}
  if(b.dataset.fdel!==undefined){const l=famList(),i=+b.dataset.fdel,f=l[i];const back=[];for(const k of KS)for(const r of S[k]){const w=whoList(r.who);if(w.includes(f)){back.push([k,r.id,r.who]);r.who=w.filter(x=>x!==f).join(', ');queueCell(k,r.id,'who',r.who,true)}}l.splice(i,1);saveFams(l);render();toast(back.length?`המשפחה נמחקה (והוסרה מ-${back.length} שיבוצים)`:'המשפחה נמחקה',()=>{const l2=famList();l2.splice(i,0,f);saveFams(l2);for(const [k,id,w] of back){const r=findRow(k,id);if(r){r.who=w;queueCell(k,id,'who',w,true)}}render()});return}
- if(b.dataset.mv){const k=b.dataset.t,g=T[k].group,rs=S[k],i=rs.findIndex(r=>r.id===b.dataset.id);if(i<0)return;const d=+b.dataset.mv;let j=i+d;while(j>=0&&j<rs.length&&rs[j][g]!==rs[i][g])j+=d;if(j<0||j>=rs.length)return;const a=rs[i],o=rs[j];let ao=+a.ord||0,oo=+o.ord||0;if(ao===oo)oo=ao+d*0.001;a.ord=oo;o.ord=ao;rs.sort((x,y)=>(+x.ord||0)-(+y.ord||0));for(const r of [a,o]){const id=r.id,ord=r.ord;wr(id,()=>api('shabbat_rows?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({ord})}))}render();root.querySelector(`[data-mv="${d}"][data-id="${a.id}"]`)?.focus();return}
+ if(b.dataset.mv){const k=b.dataset.t,g=T[k].group,rs=S[k],i=rs.findIndex(r=>r.id===b.dataset.id);if(i<0)return;const d=+b.dataset.mv;let j=i+d;while(j>=0&&j<rs.length&&rs[j][g]!==rs[i][g])j+=d;if(j<0||j>=rs.length)return;const a=rs[i],o=rs[j];let ao=+a.ord||0,oo=+o.ord||0;if(ao===oo)oo=ao+d*0.001;a.ord=oo;o.ord=ao;rs.sort((x,y)=>(+x.ord||0)-(+y.ord||0));for(const r of [a,o]){const id=r.id,ord=r.ord;wr(id,()=>api('shabbat_rows?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({ord,updated_at:new Date().toISOString()})}))}render();root.querySelector(`[data-mv="${d}"][data-id="${a.id}"]`)?.focus();return}
  if(b.dataset.fmv){const l=famList(),i=+b.dataset.i,d=+b.dataset.fmv,j=i+d;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];saveFams(l);render();root.querySelector(`[data-fmv="${d}"][data-i="${j}"]`)?.focus();return}
  if(b.dataset.del!==undefined){const k=b.dataset.t,id=b.dataset.del,i=S[k].findIndex(r=>r.id===id);if(i<0)return;const [row]=S[k].splice(i,1);delRow(id);render();toast('השורה נמחקה',()=>{S[k].splice(i,0,row);insRow(k,id,row.ord,dataOf(k,row));render()});return}
  if(b.dataset.add!==undefined){const k=b.dataset.t,g=T[k].group,ord=ordAfter(k,b.dataset.add),id=newId();const row={[g]:b.dataset.add,ord};T[k].cols.forEach(([c])=>row[c]='');let li=-1;S[k].forEach((r,i)=>{if(r[g]===b.dataset.add)li=i});S[k].splice(li+1,0,{...row,id});insRow(k,id,ord,dataOf(k,row));render();root.querySelector(`[data-id="${id}"]`)?.focus();return}
@@ -373,9 +373,23 @@ async function load(){
  }catch(err){console.error(err);failed='אין חיבור לשרת – הנתונים לא נטענו. נסו לרענן את הדף.'}
  finally{busy=false;status()}
 }
-load();
-setInterval(()=>{if(!document.hidden&&!saving)load()},10000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+// בדיקה קלה כל 10 שניות: "השתנה משהו?" – ורק אם כן, טוענים את כל הנתונים
+let lastSrv='',checking=false;
+async function serverSig(){
+ const [a,b]=await Promise.all([fetch(SB+'shabbat_rows?board=eq.'+BOARD+'&select=updated_at&order=updated_at.desc&limit=1',{headers:{apikey:KEY,Prefer:'count=exact'}}),fetch(SB+'shabbat_meta?board=eq.'+BOARD+'&select=updated_at',{headers:{apikey:KEY}})]);
+ if(!a.ok||!b.ok)throw new Error('sig '+a.status+' '+b.status);
+ const ra=await a.json(),rb=await b.json();
+ return (ra[0]&&ra[0].updated_at||'')+'|'+(a.headers.get('content-range')||'')+'|'+(rb[0]&&rb[0].updated_at||'');
+}
+async function check(force){
+ if(checking)return;checking=true;
+ try{const s=await serverSig();if(force||s!==lastSrv){lastSrv=s;await load()}else if(failed.startsWith('אין חיבור')){failed='';status()}}
+ catch(err){console.error(err);if(force)await load();else{failed='אין חיבור לשרת – מנסה שוב…';status()}}
+ finally{checking=false}
+}
+check(true);
+setInterval(()=>{if(!document.hidden&&!saving)check()},10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 }
 
 </script>
