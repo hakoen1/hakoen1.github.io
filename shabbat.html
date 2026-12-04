@@ -24,6 +24,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <template id="shell">
 <style>
 .top{text-align:center;padding-top:clamp(22px,4vw,48px);padding-bottom:10px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.banner{display:block;width:min(640px,100%);height:auto;margin:0 auto;-webkit-mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(to bottom,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(to bottom,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}
 .art{width:clamp(110px,16vw,150px);height:auto;display:block;margin:0 auto 4px}
 .top h1{font-family:"Playpen Sans Hebrew",Bellefair,cursive;font-weight:600;font-size:clamp(40px,7.5vw,78px);line-height:1.15;padding:0 .1em}
 .orn{display:block;width:min(420px,80%);height:22px;margin:6px auto}
@@ -47,18 +49,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:600px){.stats div{min-width:92px;padding:8px 10px}}
 </style>
 <header class="band top">
- <svg class="art" viewBox="0 0 160 150" aria-hidden="true">
-  <defs><radialGradient id="glow"><stop offset="0" stop-color="#ffd76a" stop-opacity=".6"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
-  <linearGradient id="gsl" x1="0" x2="1"><stop offset="0" stop-color="#b8892b"/><stop offset=".5" stop-color="#f3dc9a"/><stop offset="1" stop-color="#a0741f"/></linearGradient></defs>
-  <g id="cdl"><circle cx="52" cy="30" r="28" fill="url(#glow)"/>
-   <path class="flame" d="M52 12c7 9 8 16 0 23-8-7-7-14 0-23z" fill="#ffc93c"/><path d="M52 21c3 4 3 8 0 11-3-3-3-7 0-11z" fill="#fff6cf"/>
-   <rect x="47" y="36" width="10" height="46" rx="2" fill="#fffaf0" stroke="#e9dcc0"/>
-   <path d="M38 82h28l-5 9H43z" fill="url(#gsl)"/><rect x="49.5" y="91" width="5" height="40" fill="url(#gsl)"/><path d="M34 142c0-7 8-11 18-11s18 4 18 11z" fill="url(#gsl)"/></g>
-  <use href="#cdl" x="56"/>
- </svg>
- <h1 id="ttl" class="gold">שבת משפחתית תשפ״ז</h1>
- <svg class="orn" viewBox="0 0 420 22" aria-hidden="true"><g fill="none" stroke="#c49a3e" stroke-width="1.4" stroke-linecap="round"><path d="M10 11h150"/><path d="M260 11h150"/><path d="M160 11c12-12 26-12 34 0c-8 12-22 12-34 0z"/><path d="M260 11c-12-12-26-12-34 0c8 12 22 12 34 0z"/></g><circle cx="210" cy="11" r="4.5" fill="#c49a3e"/><circle cx="6" cy="11" r="2.5" fill="#c49a3e"/><circle cx="414" cy="11" r="2.5" fill="#c49a3e"/></svg>
- <p class="sub">כל המשפחה · שולחן אחד · שבת אחת</p>
+ <h1 id="ttl" class="vh">שבת משפחתית תשפ״ז</h1>
+ <img class="banner" src="shabbat-header.jpg" width="512" height="256" alt="שבת משפחתית תשפ״ז – כל המשפחה · שולחן אחד · שבת אחת">
  <p class="intro">כל משפחה מביאה את החלק שלה, וביחד יוצאת שבת שלמה. כאן רואים מה כל משפחה מבשלת, מה קונים ועושים ביום שישי ומי מגיש ומפנה בכל סעודה – ונרשמים בלחיצה.</p>
  <div class="stats" id="stats"></div>
 </header>
