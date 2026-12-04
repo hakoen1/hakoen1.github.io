@@ -32,9 +32,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sub{font-family:Bellefair,serif;font-size:clamp(20px,2.6vw,26px);color:var(--wine);margin:4px 0 0;letter-spacing:.02em}
 .top p.intro{max-width:62ch;margin:12px auto 18px;color:var(--mut);font-size:17px}
 .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 8px}
-.stats div{display:flex;flex-direction:column;align-items:center;min-width:110px;padding:10px 16px;border:1px solid var(--gold2);border-radius:16px;background:#fffdf8;box-shadow:0 8px 20px -16px #8a6516}
+.stats button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:110px;min-height:0;padding:10px 16px;border:1.5px solid var(--gold2);border-radius:16px;background:#fffdf8;box-shadow:0 8px 20px -16px #8a6516;font-weight:400;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.stats button:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 12px 24px -14px #8a6516;background:#fff}
+.stats button.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold2),0 12px 24px -14px #8a6516;background:#fff}
 .stats b{font-family:Bellefair,serif;font-weight:400;font-size:32px;line-height:1;color:#8a6516}.stats span{font-size:13px;color:var(--mut)}
-.stats .warn{border-color:#d9a3b4;background:#fff7f9}.stats .warn b{color:var(--wine)}
+.stats .warn{border-color:#d9a3b4;background:#fff7f9}.stats .warn.on,.stats .warn:hover{border-color:var(--wine);background:#fff2f6}.stats .warn b{color:var(--wine)}
 .flame{transform-origin:50% 100%;animation:fl 2.6s ease-in-out infinite alternate}
 @keyframes fl{to{transform:scale(.92,1.06) rotate(2deg)}}
 .how{max-width:1100px;margin:10px auto 0;padding:0 max(4vw,14px)}
@@ -46,7 +48,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:start}
 .step svg{width:34px;height:34px;display:block;margin-bottom:6px}
 .step h3{font-size:20px;color:var(--wine);margin-bottom:4px}.step p{margin:0;font-size:15.5px;color:#4d423b}
-@media(max-width:600px){.stats div{min-width:92px;padding:8px 10px}}
+@media(max-width:600px){.stats button{min-width:92px;padding:8px 10px}}
 </style>
 <header class="band top">
  <h1 id="ttl" class="vh">שבת משפחתית תשפ״ז</h1>
@@ -73,6 +75,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tabs button[aria-selected=true]{color:#fff;border-color:#a87b22;background:linear-gradient(135deg,#d9b55e,#b8892b 55%,#9a6f1c);text-shadow:0 1px 1px #0003;box-shadow:0 6px 16px -8px #8a6516}
 .tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;padding:14px max(4vw,14px);background:var(--rose);border-bottom:1px solid var(--line)}
 [hidden]{display:none!important}
+#unf{border-color:var(--wine);color:var(--wine);background:#fff7f9}
 .ro .x,.ro .add{display:none}
 .tools label{font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center}
 select,.tools input{min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);padding:0 10px;font-size:16px}
@@ -88,6 +91,7 @@ select,.tools input{min-height:44px;border:1.5px solid var(--line);border-radius
 <div class="tools" id="tools">
  <label>הדגשת משפחה <select id="hl"><option value="">— ללא —</option></select></label>
  <label>חיפוש <input id="q" type="search" placeholder="מאכל, תפקיד או שם"></label>
+ <button id="unf" hidden>מוצגות רק שורות שלא שובצו · הצגת הכול</button>
  <span id="ro" style="color:var(--mut);font-size:14px"></span>
 </div>
 
@@ -183,12 +187,12 @@ function setWho(k,id,list){const r=findRow(k,id);if(!r)return;r.who=list.join(',
 function saveFams(list){S.notes.families=list.join('\n');queueMeta('notes','families',S.notes.families,true)}
 
 let tab=ls.get('shabbat-tab')||'food';
-let hl='',q='',pick=ls.get('shabbat-pick')||'';
+let onlyEmpty=false,hl='',q='',pick=ls.get('shabbat-pick')||'';
 let canWrite=true,live=false,saving=0,failed='';const DL=true;
 
 function stats(){
  const un=KS.reduce((a,k)=>a+S[k].filter(r=>!String(r.who||'').trim()).length,0);
- $('#stats').innerHTML=[[S.food.length,'מאכלים'],[S.friday.length,'משימות ליום שישי'],[S.shabbat.length,'תורנויות בשבת'],[families().length,'משפחות'],[un,'עדיין לא שובצו',un?'warn':'']].map(([n,l,c])=>`<div class="${c||''}"><b>${n}</b><span>${l}</span></div>`).join('');
+ $('#stats').innerHTML=[[S.food.length,'מאכלים'],[S.friday.length,'משימות ליום שישי'],[S.shabbat.length,'תורנויות בשבת'],[famList().length,'משפחות'],[un,'עדיין לא שובצו',un?'warn':'']].map(([n,l,c],i)=>`<button type="button" class="${c||''}${(i===4&&onlyEmpty)||(i<4&&!onlyEmpty&&tab===['food','friday','shabbat','fam'][i])?' on':''}" data-go="${['food','friday','shabbat','fam','empty'][i]}"><b>${n}</b><span>${l}</span></button>`).join('');
 }
 function hlOptions(){const fs=families();$('#hl').innerHTML='<option value="">— ללא —</option>'+fs.map(([f])=>`<option${f===hl?' selected':''}>${esc(f)}</option>`).join('')}
 
@@ -204,7 +208,7 @@ function renderTable(k){
   h+=`<div class="scroll"><table class="stack"><thead><tr>${c.cols.map(x=>`<th>${x[1]}</th>`).join('')}<th></th></tr></thead><tbody>`;
   for(const r of S[k]){if(r[c.group]!==g)continue;
    const mine=hl&&rowFam(r,hl),txt=c.cols.map(x=>r[x[0]]||'').join(' ')+' '+g;
-   const hide=q&&!txt.includes(q);
+   const hide=(q&&!txt.includes(q))||(onlyEmpty&&whoList(r.who).length>0);
    h+=`<tr class="${mine?'mine':''}${hide?' hide':''}">`+c.cols.map(([key,lab,t])=>`<td data-l="${lab}" class="${t==='who'?'who':''}">${t==='who'?picker(k,r):t==='area'?`<textarea rows="1" data-t="${k}" data-id="${esc(r.id)}" data-k="${key}" aria-label="${lab}">${esc(r[key])}</textarea>`:`<input data-t="${k}" data-id="${esc(r.id)}" data-k="${key}" value="${esc(r[key])}" aria-label="${lab}"${t==='who'?' placeholder="לא שובץ" list="dl-names"':''}>`}</td>`).join('')+`<td class="x"><span class="mv"><button data-mv="-1" data-id="${esc(r.id)}" data-t="${k}" aria-label="העברה למעלה"${gr[0]===r?' disabled':''}>▲</button><button data-mv="1" data-id="${esc(r.id)}" data-t="${k}" aria-label="העברה למטה"${gr[gr.length-1]===r?' disabled':''}>▼</button></span><button data-del="${esc(r.id)}" data-t="${k}" aria-label="מחיקת שורה">מחיקה</button></td></tr>`;
   }
   h+=`</tbody></table></div><button class="add" data-add="${esc(g)}" data-t="${k}">+ ${c.addLabel}</button>`;
@@ -258,6 +262,7 @@ function render(){
  const a=document.activeElement,keep=a&&root.querySelector('#main')?.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)?{key:fkey(a),val:a.value,s:a.selectionStart,e:a.selectionEnd}:null;
  root.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
  $('#tools').style.display=tab==='out'?'none':'';
+ $('#unf').hidden=!onlyEmpty;
  root.classList.toggle('ro',!canWrite);
  $('#main').innerHTML=tab in T?renderTable(tab):tab==='fam'?renderFam():renderOut();
  if(!canWrite)root.querySelectorAll('#main input,#main textarea').forEach(i=>i.readOnly=true);
@@ -318,6 +323,8 @@ root.addEventListener('change',e=>{const el=e.target;
 let clrMode=[];
 root.addEventListener('submit',e=>{if(e.target.id!=='fadd')return;e.preventDefault();const i=$('#fnew'),v=i.value.trim().replace(/[,\n]/g,' ');if(!v)return;const l=famList();if(l.includes(v)){toast('כבר יש משפחה בשם הזה');return}l.push(v);saveFams(l);render();$('#fnew')?.focus()});
 root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go){const g=b.dataset.go;if(g==='empty'){onlyEmpty=true;tab=KS.find(k=>S[k].some(r=>!whoList(r.who).length))||'food'}else{onlyEmpty=false;tab=g}ls.set('shabbat-tab',tab);render();$('#tabs').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(b.id==='unf'){onlyEmpty=false;render();return}
  if(b.dataset.tab){tab=b.dataset.tab;ls.set('shabbat-tab',tab);q='';$('#q').value='';render();return}
  if(b.dataset.pick!==undefined){pick=b.dataset.pick;ls.set('shabbat-pick',pick);if(tab!=='out'){tab='out';ls.set('shabbat-tab',tab)}render();$('#sheet')?.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(b.dataset.copy!==undefined){navigator.clipboard.writeText(sheetText(pick)).then(()=>toast('הטקסט הועתק – אפשר להדביק בהודעה'),()=>toast('ההעתקה נחסמה בדפדפן הזה'));return}
