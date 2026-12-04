@@ -80,7 +80,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tabs button[aria-selected=true]{color:var(--wine);border-bottom-color:var(--gold);background:linear-gradient(180deg,#fff,#faf1dc)}
 .tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;padding:14px max(4vw,14px);background:var(--rose);border-bottom:1px solid var(--line)}
 [hidden]{display:none!important}
-.ro .x,.ro .add,.ro #clr,.ro #clrall{display:none}
+.ro .x,.ro .add{display:none}
 .tools label{font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center}
 select,.tools input{min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);padding:0 10px;font-size:16px}
 @media(max-width:700px){.tabs{justify-content:flex-start}}
@@ -95,8 +95,6 @@ select,.tools input{min-height:44px;border:1.5px solid var(--line);border-radius
 <div class="tools" id="tools">
  <label>הדגשת משפחה <select id="hl"><option value="">— ללא —</option></select></label>
  <label>חיפוש <input id="q" type="search" placeholder="מאכל, תפקיד או שם"></label>
- <button id="clr">ניקוי השמות בלשונית הזו</button><button id="clrall">ניקוי השמות מכל הלשוניות</button>
- <span id="ask" hidden style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b id="askq"></b><button class="pri" id="yes">כן, למחוק</button><button id="no">ביטול</button></span>
  <span id="ro" style="color:var(--mut);font-size:14px"></span>
 </div>
 
@@ -267,7 +265,6 @@ function render(){
  const a=document.activeElement,keep=a&&root.querySelector('#main')?.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)?{key:fkey(a),val:a.value,s:a.selectionStart,e:a.selectionEnd}:null;
  root.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
  $('#tools').style.display=tab==='out'?'none':'';
- $('#clr').hidden=!(tab in T);$('#ask').hidden=true;
  root.classList.toggle('ro',!canWrite);
  $('#main').innerHTML=tab in T?renderTable(tab):tab==='fam'?renderFam():renderOut();
  if(!canWrite)root.querySelectorAll('#main input,#main textarea').forEach(i=>i.readOnly=true);
@@ -338,12 +335,6 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(b.dataset.del!==undefined){const k=b.dataset.t,id=b.dataset.del,i=S[k].findIndex(r=>r.id===id);if(i<0)return;const [row]=S[k].splice(i,1);delRow(id);render();toast('השורה נמחקה',()=>{S[k].splice(i,0,row);insRow(k,id,row.ord,dataOf(k,row));render()});return}
  if(b.dataset.add!==undefined){const k=b.dataset.t,g=T[k].group,ord=ordAfter(k,b.dataset.add),id=newId();const row={[g]:b.dataset.add,ord};T[k].cols.forEach(([c])=>row[c]='');let li=-1;S[k].forEach((r,i)=>{if(r[g]===b.dataset.add)li=i});S[k].splice(li+1,0,{...row,id});insRow(k,id,ord,dataOf(k,row));render();root.querySelector(`[data-id="${id}"]`)?.focus();return}
  if(b.dataset.newgrp){const k=b.dataset.newgrp,g=T[k].group;let n='חדשה',i=1;while(groups(k).includes(n))n='חדשה '+(++i);const ord=S[k].reduce((m,r)=>Math.max(m,+r.ord||0),0)+10,id=newId();const row={[g]:n,ord};T[k].cols.forEach(([c])=>row[c]='');S[k].push({...row,id});insRow(k,id,ord,dataOf(k,row));render();const inp=root.querySelector(`[data-grp="${n}"]`);inp?.focus();inp?.select();return}
- if(b.id==='clr'||b.id==='clrall'){clrMode=b.id==='clr'?[tab]:[...KS];$('#askq').textContent=b.id==='clr'?'למחוק את כל השמות המשובצים בלשונית הזו?':'למחוק את כל השמות המשובצים בכל הלשוניות?';$('#ask').hidden=false;$('#yes').focus();return}
- if(b.id==='no'){$('#ask').hidden=true;return}
- if(b.id==='yes'){
-  const back=[];for(const k of clrMode)for(const r of S[k])if(String(r.who||'')){back.push([k,r.id,r.who]);r.who='';setField(r.id,'who','')}
-  let famBack=null;
-  render();toast('השמות נמחקו',()=>{for(const [k,id,w] of back){const r=findRow(k,id);if(r){r.who=w;setField(id,'who',w)}}if(famBack){S.fam=famBack;wr('meta',()=>api('shabbat_meta?board=eq.'+BOARD,{method:'PATCH',body:JSON.stringify({fam:S.fam})}))}render()});return}
 });
 
 function docHTML(list){
@@ -376,7 +367,7 @@ async function load(){
   if(!live||failed.startsWith('אין חיבור'))failed='';
   const sig=JSON.stringify([S.food,S.friday,S.shabbat,S.notes,S.fam]);
   const first=!live;live=true;
-  if(sig!==lastSig&&($('#ask').hidden||first)){lastSig=sig;render()}
+  if(sig!==lastSig){lastSig=sig;render()}
  }catch(err){console.error(err);failed='אין חיבור לשרת – הנתונים לא נטענו. נסו לרענן את הדף.'}
  finally{busy=false;status()}
 }
