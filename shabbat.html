@@ -63,7 +63,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  <div class="stats" id="stats"></div>
 </header>
 <section class="how" aria-label="הסבר">
- <details open>
+ <details>
   <summary>איך משתמשים באתר?</summary>
   <div class="steps">
    <div class="step"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#fbf1da"/><path d="M10 24l2-6 9-9 4 4-9 9z" fill="none" stroke="#a97a1f" stroke-width="1.8" stroke-linejoin="round"/><path d="M19 11l4 4" stroke="#a97a1f" stroke-width="1.8"/></svg><h3>הכול ניתן לעריכה</h3><p>לוחצים על כל טקסט – שם של מאכל, משימה, הערה או כותרת של קבוצה – ומשנים אותו כמו בכל מסמך.</p></div>
@@ -75,15 +75,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </section>
 
 <style>
-.tabs{position:sticky;top:0;z-index:5;background:#fffcf6ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:10px max(4vw,14px) 0;margin-top:22px;overflow-x:auto}
-.tabs button{flex:none;border:0;border-radius:14px 14px 0 0;color:var(--mut);white-space:nowrap;border-bottom:3px solid transparent;background:transparent;font-family:Bellefair,serif;font-size:19px;font-weight:400;box-shadow:none}
-.tabs button[aria-selected=true]{color:var(--wine);border-bottom-color:var(--gold);background:linear-gradient(180deg,#fff,#faf1dc)}
+.tabs{position:sticky;top:0;z-index:5;background:#fffcf6f2;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:12px max(4vw,14px);margin-top:22px;box-shadow:0 8px 18px -16px #8a6516}
+.tabs button{flex:none;border:1.5px solid var(--gold2);border-radius:999px;color:#7a5a16;white-space:nowrap;background:#fff;font-family:Bellefair,serif;font-size:19px;font-weight:400;padding:0 20px;min-height:46px;box-shadow:0 3px 10px -8px #8a6516}
+.tabs button:hover{border-color:var(--gold);background:#fdf6e6}
+.tabs button[aria-selected=true]{color:#fff;border-color:#a87b22;background:linear-gradient(135deg,#d9b55e,#b8892b 55%,#9a6f1c);text-shadow:0 1px 1px #0003;box-shadow:0 6px 16px -8px #8a6516}
 .tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;padding:14px max(4vw,14px);background:var(--rose);border-bottom:1px solid var(--line)}
 [hidden]{display:none!important}
 .ro .x,.ro .add{display:none}
 .tools label{font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center}
 select,.tools input{min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);padding:0 10px;font-size:16px}
-@media(max-width:700px){.tabs{justify-content:flex-start}}
+@media(max-width:600px){.tabs{gap:6px;padding:10px 10px}.tabs button{font-size:16px;padding:0 13px;min-height:42px}}
 </style>
 <nav class="tabs" role="tablist" id="tabs">
  <button role="tab" data-tab="food">הכנת אוכל</button>
@@ -163,7 +164,6 @@ let S={food:[],friday:[],shabbat:[],notes:{},fam:{}};
 const root=document.getElementById('root');
 root.appendChild(document.getElementById('shell').content.cloneNode(true));
 const $=s=>root.querySelector(s);
-if(matchMedia('(max-width:600px)').matches)root.querySelector('.how details')?.removeAttribute('open');
 
 const T={
  food:{group:'cat',gLabel:'קטגוריה',addLabel:'הוספת מאכל',cols:[['item','מאכל / תפקיד'],['who','השנה (תשפ״ז)','who'],['lastNote','מסקנות משנה שעברה','area'],['lastWho','שנה שעברה']],note:'food'},
