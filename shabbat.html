@@ -122,6 +122,7 @@ td.x button{background:transparent;box-shadow:none}td.x button:hover{color:var(-
 .chip.bad{background:var(--gold);color:#2a1a10}
 .pick select{min-height:40px;font-size:15px;border:1.5px solid var(--line);border-radius:999px;background:var(--field);padding:0 10px;max-width:100%}
 .pick select.none{border:1.5px dashed var(--gold);background:light-dark(#fff4d8,#3a2c10)}
+#pv{position:fixed;inset:0;z-index:50;background:#efe6d4;display:flex;flex-direction:column}#pv iframe{flex:1;width:100%;border:0;background:#f7f1e6}.pvbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:10px;background:#fffcf6;border-bottom:1px solid var(--line);box-shadow:0 6px 16px -12px #8a6516}
 .fadd{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}.fadd input{flex:1 1 200px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);padding:0 12px;font-size:16px}
 .empty{color:var(--mut);padding:20px 0}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;padding-top:10px;font-size:13px;color:var(--mut)}.stack td.x{padding-inline-start:0;width:auto}.stack td.x::before{display:none}.stack tr{border-bottom:1px solid var(--line)}}
@@ -389,14 +390,20 @@ function prettyPages(list,mode){
  @media print{.bar{display:none}.frame{margin:0;max-width:none;border:none;padding:0}.pg{max-width:none;padding:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`}`;
  const body=list.map((f,i)=>word?page(f,i):`<div class="frame"${i?' style="page-break-before:always;break-before:page"':''}>${page(f,0)}</div>`).join('');
  if(word)return '﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+esc(TITLE)+'</title><style>'+css+'</style></head><body dir="rtl"><div class="Section1">'+body+'</div></body></html>';
- return '<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(TITLE)+(list.length===1?' – '+esc(list[0]):'')+'</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700&family=Bellefair&family=Playpen+Sans+Hebrew:wght@600&display=swap"><style>'+css+'</style></head><body style="background:#f7f1e6"><div class="bar"><button class="pri" onclick="print()">הדפסה / שמירה כ-PDF</button><button onclick="close()">סגירה</button></div>'+body+'</body></html>';
+ return '<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(TITLE)+(list.length===1?' – '+esc(list[0]):'')+'</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700&family=Bellefair&family=Playpen+Sans+Hebrew:wght@600&display=swap"><style>'+css+'</style></head><body style="background:#f7f1e6">'+body+'</body></html>';
 }
 function docHTML(list){return prettyPages(list,'word')}
 function printView(kind){
  const list=kind==='all'?famList():[pick];
- const w=window.open('','_blank');
- if(!w){toast('הדפדפן חסם פתיחת חלון – אפשרו חלונות קופצים לאתר');return}
- w.document.open();w.document.write(prettyPages(list,'web'));w.document.close();
+ document.getElementById('pv')?.remove();
+ const ov=document.createElement('div');ov.id='pv';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','תצוגה להדפסה');
+ ov.innerHTML='<div class="pvbar"><button class="pri" id="pvp">הדפסה / שמירה כ-PDF</button><button id="pvc">חזרה לאתר</button></div><iframe title="תצוגה להדפסה"></iframe>';
+ document.body.appendChild(ov);document.body.style.overflow='hidden';
+ const fr=ov.querySelector('iframe');fr.srcdoc=prettyPages(list,'web');
+ const close=()=>{ov.remove();document.body.style.overflow='';removeEventListener('keydown',esc_)};
+ const esc_=e=>{if(e.key==='Escape')close()};addEventListener('keydown',esc_);
+ ov.querySelector('#pvp').onclick=()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){toast('ההדפסה נחסמה בדפדפן הזה')}};
+ ov.querySelector('#pvc').onclick=close;ov.querySelector('#pvp').focus();
 }
 function download(kind){
  const list=kind==='all'?famList():[pick];
