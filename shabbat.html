@@ -345,26 +345,32 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 function prettyPages(list,mode){
  const word=mode==='word',ban=new URL('shabbat-header.jpg',location.href).href;
  const today=new Date().toLocaleDateString('he-IL');
- const tbl=(heads,rows)=>`<table class="t" cellspacing="0" cellpadding="0"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr class="${i%2?'z':''}">${r.map((c,j)=>`<td class="${j===0?'cb':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ const W={3:[7,40,53],4:[7,38,22,33],5:[7,30,18,18,27]};
+ const wcell=(c,w,head,z,first)=>`<td width="${w}%" valign="top" style="width:${w}%;border:solid #e3cf9e .75pt;padding:4pt 6pt;background:${head?'#f6ecd4':(z?'#fffbf2':'#ffffff')}"><p dir="rtl" style="margin:0;text-align:${first?'center':'right'};font-size:${head?'10pt':'11.5pt'};${head?'font-weight:bold;color:#7a5a16;':(first?'color:#a97a1f;':'')}">${c}</p></td>`;
+ const tbl=(heads,rows)=>{const ws=W[heads.length]||heads.map(()=>Math.floor(100/heads.length));
+  if(word)return `<table dir="rtl" width="100%" border="1" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;border:none"><tr>${heads.map((h,j)=>wcell(h,ws[j],1,0,j===0)).join('')}</tr>${rows.map((r,i)=>`<tr>${r.map((c,j)=>wcell(c,ws[j],0,i%2,j===0)).join('')}</tr>`).join('')}</table><p style="margin:0;font-size:6pt">&nbsp;</p>`;
+  return `<table class="t" cellspacing="0" cellpadding="0"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr class="${i%2?'z':''}">${r.map((c,j)=>`<td class="${j===0?'cb':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`};
+ const H2=t=>word?`<p dir="rtl" style="margin:12pt 0 4pt;text-align:right;font-family:David,'Frank Ruehl',serif;font-size:16pt;color:#7a2541"><span style="color:#b8892b">◆</span> ${t}</p>`:`<h2>${t}</h2>`;
  const page=(f,i)=>{
   const d=famData(f),with_=r=>{const p=partners(r,f);return everyone(r.who)?'כולם':esc(p.join(', '))};
   const box=word?'☐':'<span class="box"></span>';
   const n=[[d.food.length,'מאכלים'],[d.friday.length,'משימות ליום שישי'],[d.shabbat.length,'תפקידים בשבת']].filter(x=>x[0]).map(x=>`${x[0]} ${x[1]}`).join(' · ')||'עדיין אין שיבוצים';
-  let h=`<div class="pg"${i?' style="page-break-before:always"':''}>`;
+  let h=word?(i?'<br clear="all" style="mso-special-character:line-break;page-break-before:always">':''):`<div class="pg">`;
   h+=`<p class="bsd">בס״ד</p>`;
   h+=word?`<p class="ttl">שבת משפחתית תשפ״ז</p><p class="orn">✦ ❦ ✦</p>`:`<img class="ban" src="${ban}" alt="שבת משפחתית תשפ״ז">`;
   h+=`<p class="fam">${esc(f)}</p><p class="sum">${n}</p>`;
   if(d.food.length){const hasW=d.food.some(r=>with_(r)),hasN=d.food.some(r=>r.lastNote);
-   h+=`<h2>מה מכינים</h2>`+tbl(['✓','מאכל','סעודה / קבוצה',...(hasW?['יחד עם']:[]),...(hasN?['כמות והערות']:[])],d.food.map(r=>[box,`<b>${esc(r.item)}</b>`,esc(r.cat),...(hasW?[with_(r)]:[]),...(hasN?[`<span class="note">${esc(r.lastNote)}</span>`]:[])]))}
+   h+=H2('מה מכינים')+tbl(['✓','מאכל','סעודה / קבוצה',...(hasW?['יחד עם']:[]),...(hasN?['כמות והערות']:[])],d.food.map(r=>[box,`<b>${esc(r.item)}</b>`,esc(r.cat),...(hasW?[with_(r)]:[]),...(hasN?[`<span class="note">${esc(r.lastNote)}</span>`]:[])]))}
   if(d.friday.length){const hasW=d.friday.some(r=>with_(r)),hasN=d.friday.some(r=>r.note);
-   h+=`<h2>קניות ועבודה ביום שישי</h2>`+tbl(['✓','משימה','סוג',...(hasW?['יחד עם']:[]),...(hasN?['הערה']:[])],d.friday.map(r=>[box,`<b>${esc(r.task)}</b>`,esc(r.kind),...(hasW?[with_(r)]:[]),...(hasN?[`<span class="note">${esc(r.note)}</span>`]:[])]))}
+   h+=H2('קניות ועבודה ביום שישי')+tbl(['✓','משימה','סוג',...(hasW?['יחד עם']:[]),...(hasN?['הערה']:[])],d.friday.map(r=>[box,`<b>${esc(r.task)}</b>`,esc(r.kind),...(hasW?[with_(r)]:[]),...(hasN?[`<span class="note">${esc(r.note)}</span>`]:[])]))}
   if(d.shabbat.length){const hasW=d.shabbat.some(r=>with_(r));
-   h+=`<h2>תפקידים במהלך השבת</h2>`+tbl(['✓','סעודה','תפקיד',...(hasW?['יחד עם']:[])],d.shabbat.map(r=>[box,`<b>${esc(r.meal)}</b>`,esc(r.role),...(hasW?[with_(r)]:[])]))}
+   h+=H2('תפקידים במהלך השבת')+tbl(['✓','סעודה','תפקיד',...(hasW?['יחד עם']:[])],d.shabbat.map(r=>[box,`<b>${esc(r.meal)}</b>`,esc(r.role),...(hasW?[with_(r)]:[])]))}
   if(!d.food.length&&!d.friday.length&&!d.shabbat.length)h+=`<p class="empty">עדיין לא שובצו מאכלים או תפקידים למשפחה הזו.</p>`;
-  h+=`<p class="foot">כל המשפחה · שולחן אחד · שבת אחת<br><span>נכון ל-${today}</span></p></div>`;
+  h+=`<p class="foot">כל המשפחה · שולחן אחד · שבת אחת<br><span>נכון ל-${today}</span></p>`+(word?'':'</div>');
   return h};
  const css=`
  body{direction:rtl;font-family:${word?'Arial':'Assistant,Arial'},sans-serif;font-size:12pt;color:#2b2320;margin:0}
+ ${word?'p{margin:0}':''}
  .pg{${word?'':'max-width:760px;margin:0 auto;padding:10mm 0;'}}
  .bsd{text-align:right;font-size:9pt;color:#7d6e62;margin:0}
  .ttl{text-align:center;font-family:"Frank Ruehl","Frank Ruhl Libre",David,serif;font-size:30pt;color:#a97a1f;margin:4pt 0 0}
