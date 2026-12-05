@@ -254,7 +254,7 @@ function renderOut(){
  const fs=families();if(!fs.some(x=>x[0]===pick))pick=fs[0]?.[0]||'';
  return `<p class="hint">בחרו משפחה כדי לראות את הדף שלה – כל מה שהיא צריכה להכין, לקנות ולעשות. אפשר להעתיק את הטקסט ולשלוח, או להוריד כקובץ Word מוכן להדפסה.</p>
  <div class="fcards">${fs.map(([f,ns])=>card(f,ns,f===pick)).join('')}</div>
- ${pick?`<div class="sheet" id="sheet">${sheetHTML(pick)}<div class="acts"><button class="pri" data-copy>העתקת טקסט לשליחה</button><button data-dl="one" class="dlb">הורדה כקובץ Word</button><button data-dl="all" class="dlb">הורדת כל המשפחות בקובץ אחד</button></div><p class="meta" id="dlmsg"></p></div>`:'<p class="empty">אין עדיין שמות בשיבוצים.</p>'}`;
+ ${pick?`<div class="sheet" id="sheet">${sheetHTML(pick)}<div class="acts"><button class="pri" data-pr="one">הדפסה / שמירה כ-PDF</button><button data-dl="one">הורדה כקובץ Word</button><button data-copy>העתקת טקסט לשליחה</button><button data-pr="all">הדפסת כל המשפחות</button><button data-dl="all">כל המשפחות בקובץ Word</button></div><p class="meta" id="dlmsg"></p></div>`:'<p class="empty">אין עדיין שמות בשיבוצים.</p>'}`;
 }
 
 const fkey=el=>['t','id','k','grp','note','fam','fname'].map(x=>el.dataset[x]??'').join('|');
@@ -329,6 +329,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(b.dataset.pick!==undefined){pick=b.dataset.pick;ls.set('shabbat-pick',pick);if(tab!=='out'){tab='out';ls.set('shabbat-tab',tab)}render();$('#sheet')?.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(b.dataset.copy!==undefined){navigator.clipboard.writeText(sheetText(pick)).then(()=>toast('הטקסט הועתק – אפשר להדביק בהודעה'),()=>toast('ההעתקה נחסמה בדפדפן הזה'));return}
  if(b.dataset.dl){download(b.dataset.dl);return}
+ if(b.dataset.pr){printView(b.dataset.pr);return}
  if(!canWrite)return;
  if(b.dataset.unwho!==undefined){const r=findRow(b.dataset.t,b.dataset.id);if(r)setWho(b.dataset.t,b.dataset.id,whoList(r.who).filter(x=>x!==b.dataset.unwho));return}
  if(b.dataset.fdel!==undefined){const l=famList(),i=+b.dataset.fdel,f=l[i];const back=[];for(const k of KS)for(const r of S[k]){const w=whoList(r.who);if(w.includes(f)){back.push([k,r.id,r.who]);r.who=w.filter(x=>x!==f).join(', ');queueCell(k,r.id,'who',r.who,true)}}l.splice(i,1);saveFams(l);render();toast(back.length?`המשפחה נמחקה (והוסרה מ-${back.length} שיבוצים)`:'המשפחה נמחקה',()=>{const l2=famList();l2.splice(i,0,f);saveFams(l2);for(const [k,id,w] of back){const r=findRow(k,id);if(r){r.who=w;queueCell(k,id,'who',w,true)}}render()});return}
@@ -339,12 +340,66 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(b.dataset.newgrp){const k=b.dataset.newgrp,g=T[k].group;let n='חדשה',i=1;while(groups(k).includes(n))n='חדשה '+(++i);const ord=S[k].reduce((m,r)=>Math.max(m,+r.ord||0),0)+10,id=newId();const row={[g]:n,ord};T[k].cols.forEach(([c])=>row[c]='');S[k].push({...row,id});insRow(k,id,ord,dataOf(k,row));render();const inp=root.querySelector(`[data-grp="${n}"]`);inp?.focus();inp?.select();return}
 });
 
-function docHTML(list){
- const css='body{font-family:Arial,sans-serif;direction:rtl;font-size:13pt}h2{color:#6d1a36;font-size:22pt;margin:0}h3{color:#6d1a36;font-size:15pt;margin:16pt 0 6pt}.meta{color:#666;font-size:11pt}li{margin:3pt 0}';
- return '﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+esc(TITLE)+'</title><style>'+css+'</style></head><body dir="rtl">'+list.map((f,i)=>(i?'<br clear="all" style="page-break-before:always">':'')+sheetHTML(f)).join('')+'</body></html>';
+// ---- דף מעוצב להדפסה / Word ----
+function prettyPages(list,mode){
+ const word=mode==='word',ban=new URL('shabbat-header.jpg',location.href).href;
+ const today=new Date().toLocaleDateString('he-IL');
+ const tbl=(heads,rows)=>`<table class="t" cellspacing="0" cellpadding="0"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr class="${i%2?'z':''}">${r.map((c,j)=>`<td class="${j===0?'cb':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ const page=(f,i)=>{
+  const d=famData(f),with_=r=>{const p=partners(r,f);return everyone(r.who)?'כולם':esc(p.join(', '))};
+  const box=word?'☐':'<span class="box"></span>';
+  const n=[[d.food.length,'מאכלים'],[d.friday.length,'משימות ליום שישי'],[d.shabbat.length,'תפקידים בשבת']].filter(x=>x[0]).map(x=>`${x[0]} ${x[1]}`).join(' · ')||'עדיין אין שיבוצים';
+  let h=`<div class="pg"${i?' style="page-break-before:always"':''}>`;
+  h+=`<p class="bsd">בס״ד</p>`;
+  h+=word?`<p class="ttl">שבת משפחתית תשפ״ז</p><p class="orn">✦ ❦ ✦</p>`:`<img class="ban" src="${ban}" alt="שבת משפחתית תשפ״ז">`;
+  h+=`<p class="fam">${esc(f)}</p><p class="sum">${n}</p>`;
+  if(d.food.length){const hasW=d.food.some(r=>with_(r)),hasN=d.food.some(r=>r.lastNote);
+   h+=`<h2>מה מכינים</h2>`+tbl(['✓','מאכל','סעודה / קבוצה',...(hasW?['יחד עם']:[]),...(hasN?['כמות והערות']:[])],d.food.map(r=>[box,`<b>${esc(r.item)}</b>`,esc(r.cat),...(hasW?[with_(r)]:[]),...(hasN?[`<span class="note">${esc(r.lastNote)}</span>`]:[])]))}
+  if(d.friday.length){const hasW=d.friday.some(r=>with_(r)),hasN=d.friday.some(r=>r.note);
+   h+=`<h2>קניות ועבודה ביום שישי</h2>`+tbl(['✓','משימה','סוג',...(hasW?['יחד עם']:[]),...(hasN?['הערה']:[])],d.friday.map(r=>[box,`<b>${esc(r.task)}</b>`,esc(r.kind),...(hasW?[with_(r)]:[]),...(hasN?[`<span class="note">${esc(r.note)}</span>`]:[])]))}
+  if(d.shabbat.length){const hasW=d.shabbat.some(r=>with_(r));
+   h+=`<h2>תפקידים במהלך השבת</h2>`+tbl(['✓','סעודה','תפקיד',...(hasW?['יחד עם']:[])],d.shabbat.map(r=>[box,`<b>${esc(r.meal)}</b>`,esc(r.role),...(hasW?[with_(r)]:[])]))}
+  if(!d.food.length&&!d.friday.length&&!d.shabbat.length)h+=`<p class="empty">עדיין לא שובצו מאכלים או תפקידים למשפחה הזו.</p>`;
+  h+=`<p class="foot">כל המשפחה · שולחן אחד · שבת אחת<br><span>נכון ל-${today}</span></p></div>`;
+  return h};
+ const css=`
+ body{direction:rtl;font-family:${word?'Arial':'Assistant,Arial'},sans-serif;font-size:12pt;color:#2b2320;margin:0}
+ .pg{${word?'':'max-width:760px;margin:0 auto;padding:10mm 0;'}}
+ .bsd{text-align:right;font-size:9pt;color:#7d6e62;margin:0}
+ .ttl{text-align:center;font-family:"Frank Ruehl","Frank Ruhl Libre",David,serif;font-size:30pt;color:#a97a1f;margin:4pt 0 0}
+ .orn{text-align:center;color:#c49a3e;font-size:14pt;margin:0 0 4pt;letter-spacing:6pt}
+ .ban{display:block;width:72%;margin:0 auto 2mm}
+ .fam{text-align:center;font-family:${word?'"Frank Ruehl",David':'"Playpen Sans Hebrew",Bellefair'},serif;font-size:24pt;font-weight:bold;color:#7a2541;margin:2pt 0}
+ .sum{text-align:center;color:#7d6e62;font-size:11pt;margin:0 0 10pt;padding-bottom:8pt;border-bottom:1.5pt solid #d9bd7a}
+ h2{font-family:${word?'"Frank Ruehl",David':'Bellefair,"Frank Ruhl Libre"'},serif;font-size:16pt;font-weight:normal;color:#7a2541;margin:14pt 0 5pt;padding-right:8pt;border-right:3pt solid #b8892b}
+ table.t{width:100%;border-collapse:collapse;margin:0 0 6pt}
+ .t th{background:#f6ecd4;color:#7a5a16;font-size:10pt;font-weight:bold;text-align:right;padding:5pt 7pt;border:0.75pt solid #e3cf9e}
+ .t td{padding:6pt 7pt;border:0.75pt solid #eadcc2;vertical-align:top;font-size:11.5pt}
+ .t tr.z td{background:#fffbf2}
+ .t td.cb,.t th:first-child{width:22pt;text-align:center;color:#a97a1f}
+ .box{display:inline-block;width:11pt;height:11pt;border:1.2pt solid #b8892b;border-radius:2pt}
+ .note{color:#6b5d52;font-size:10pt}
+ .empty{text-align:center;color:#7d6e62;margin:20pt 0}
+ .foot{text-align:center;color:#a97a1f;font-family:${word?'"Frank Ruehl",David':'Bellefair'},serif;font-size:13pt;margin-top:16pt;padding-top:8pt;border-top:0.75pt solid #e3cf9e}
+ .foot span{font-family:Arial,sans-serif;font-size:8.5pt;color:#9a8a7d}
+ tr{page-break-inside:avoid}
+ ${word?`@page Section1{size:21cm 29.7cm;margin:1.6cm 1.8cm;mso-page-border-surround-header:no;mso-page-border-top:double #c49a3e 3pt;mso-page-border-bottom:double #c49a3e 3pt;mso-page-border-left:double #c49a3e 3pt;mso-page-border-right:double #c49a3e 3pt;mso-border-top-space:18pt;mso-border-bottom-space:18pt;mso-border-left-space:18pt;mso-border-right-space:18pt}div.Section1{page:Section1}`:
+ `@page{size:A4;margin:12mm}.bar{position:sticky;top:0;background:#fffcf6;border-bottom:1px solid #eadcc2;padding:10px;text-align:center;font-family:Assistant,Arial}.bar button{font:inherit;font-size:16px;margin:0 6px;padding:10px 22px;border-radius:999px;border:1.5px solid #b8892b;background:#fff;color:#7a5a16;cursor:pointer}.bar button.pri{background:linear-gradient(135deg,#d9b55e,#b8892b 55%,#9a6f1c);color:#fff}
+ .frame{border:3px double #c49a3e;border-radius:6px;padding:8mm 9mm;margin:6mm auto;max-width:780px;background:#fff}
+ @media print{.bar{display:none}.frame{margin:0;max-width:none;border:none;padding:0}.pg{max-width:none;padding:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`}`;
+ const body=list.map((f,i)=>word?page(f,i):`<div class="frame"${i?' style="page-break-before:always;break-before:page"':''}>${page(f,0)}</div>`).join('');
+ if(word)return '﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+esc(TITLE)+'</title><style>'+css+'</style></head><body dir="rtl"><div class="Section1">'+body+'</div></body></html>';
+ return '<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(TITLE)+(list.length===1?' – '+esc(list[0]):'')+'</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700&family=Bellefair&family=Playpen+Sans+Hebrew:wght@600&display=swap"><style>'+css+'</style></head><body style="background:#f7f1e6"><div class="bar"><button class="pri" onclick="print()">הדפסה / שמירה כ-PDF</button><button onclick="close()">סגירה</button></div>'+body+'</body></html>';
+}
+function docHTML(list){return prettyPages(list,'word')}
+function printView(kind){
+ const list=kind==='all'?famList():[pick];
+ const w=window.open('','_blank');
+ if(!w){toast('הדפדפן חסם פתיחת חלון – אפשרו חלונות קופצים לאתר');return}
+ w.document.open();w.document.write(prettyPages(list,'web'));w.document.close();
 }
 function download(kind){
- const list=kind==='all'?families().map(x=>x[0]):[pick];
+ const list=kind==='all'?famList():[pick];
  const name=kind==='all'?TITLE+' - כל המשפחות.doc':TITLE+' - '+pick.replace(/[\\/:*?"<>|]/g,'')+'.doc';
  const u=URL.createObjectURL(new Blob([docHTML(list)],{type:'application/msword'}));
  const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
