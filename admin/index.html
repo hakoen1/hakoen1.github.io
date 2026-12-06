@@ -107,9 +107,9 @@
   .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
   table{width:100%;border-collapse:collapse;background:var(--paper2);border:1px solid var(--rule)}
   th{font-size:12.5px;color:var(--muted);font-weight:500;text-align:right;padding:9px 10px;border-bottom:2px solid var(--ink);background:#efe6d3}
-  th[data-sort]{cursor:pointer;user-select:none;white-space:nowrap}
-  th[data-sort]:hover{color:var(--ink)}
-  th[data-sort] .arr{display:inline-block;width:12px;margin-right:3px;color:var(--gold);font-size:11px}
+  th[data-sort],th[data-nsort]{cursor:pointer;user-select:none;white-space:nowrap}
+  th[data-sort]:hover,th[data-nsort]:hover{color:var(--ink)}
+  th[data-sort] .arr,th[data-nsort] .arr{display:inline-block;width:12px;margin-right:3px;color:var(--gold);font-size:11px}
   th.sorted{color:var(--ink);font-weight:700}
   td{padding:8px 10px;border-bottom:1px solid #e8dfcc;vertical-align:middle}
   tr:hover td{background:#fffdf7}
@@ -386,7 +386,7 @@
       </div>
       <div class="table-wrap">
       <table>
-        <thead><tr><th>ת.ז</th><th>שם</th><th>יתרה אחרונה (₪)</th><th class="hide-sm">כניסה אחרונה</th><th>מצב</th><th></th></tr></thead>
+        <thead><tr><th data-nsort="u">ת.ז<span class="arr"></span></th><th data-nsort="n">שם<span class="arr"></span></th><th data-nsort="b">יתרה אחרונה (₪)<span class="arr"></span></th><th data-nsort="last" class="hide-sm">כניסה אחרונה<span class="arr"></span></th><th data-nsort="st">מצב<span class="arr"></span></th><th></th></tr></thead>
         <tbody id="nBody"></tbody>
       </table>
       </div>
@@ -1106,12 +1106,40 @@
   });
 
   // ======================= נדרים פלוס =======================
+  // מיון בלחיצה על כותרת עמודה. לחיצה שנייה על אותה כותרת הופכת את הכיוון.
+  // בלי לחיצה - הסדר שהעמדה שלחה.
+  let nSortKey = "", nSortDir = 1;
+  const nStatusRank = n => (n.bl ? 4 : 0) + (n.f ? 2 : 0) + (n.p && profName(n.p) ? 1 : 0);
+  function compareNedarim(a, b) {
+    let r;
+    if (nSortKey === "b") r = (Number(a.b) || 0) - (Number(b.b) || 0);
+    else if (nSortKey === "last") r = (a.last ? Date.parse(a.last) || 0 : 0) - (b.last ? Date.parse(b.last) || 0 : 0);
+    else if (nSortKey === "st") r = nStatusRank(a) - nStatusRank(b);
+    else r = collator.compare(String(a[nSortKey] ?? ""), String(b[nSortKey] ?? ""));
+    if (r === 0 && nSortKey !== "u") r = collator.compare(String(a.u), String(b.u));
+    return r * nSortDir;
+  }
+  document.querySelectorAll("th[data-nsort]").forEach(th => th.addEventListener("click", () => {
+    const k = th.dataset.nsort;
+    if (nSortKey === k) nSortDir = -nSortDir;
+    else { nSortKey = k; nSortDir = (k === "b" || k === "last" || k === "st") ? -1 : 1; }
+    renderNedarim();
+  }));
+  function markNedarimSortHeaders() {
+    document.querySelectorAll("th[data-nsort]").forEach(th => {
+      const on = th.dataset.nsort === nSortKey;
+      th.classList.toggle("sorted", on);
+      th.querySelector(".arr").textContent = on ? (nSortDir > 0 ? "▲" : "▼") : "";
+    });
+  }
   function renderNedarim() {
+    markNedarimSortHeaders();
     const s = snap();
     $("nedarimOff").style.display = s.version && s.nedarim_enabled === false ? "" : "none";
     const all = s.nedarim_users || [];
     const q = $("nSearch").value.trim().toLowerCase();
     const list = all.filter(n => !q || String(n.u).includes(q) || String(n.n || "").toLowerCase().includes(q));
+    if (nSortKey) list.sort(compareNedarim);
     $("nCount").textContent = q ? list.length + " מתוך " + all.length : all.length + " משתמשים";
     const pend = pendingByUser(["nedarim_set"]);
     if (list.length === 0) {
