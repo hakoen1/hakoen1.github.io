@@ -1155,7 +1155,7 @@
       if (pend[n.u]) tags.push('<span class="tag pending">ממתין לעמדה</span>');
       return "<tr><td class='idc'>" + esc(n.u) + "</td><td>" + esc(n.n) + "</td>" +
         "<td class='num'>" + money(n.b) + "</td>" +
-        "<td class='mut hide-sm'>" + esc(fmtDate(n.last)) + "</td>" +
+        "<td class='mut hide-sm'>" + esc(fmtDate(n.last)) + (n.last ? " " + esc(new Date(n.last).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" })) : "") + "</td>" +
         "<td>" + tags.join("") + "</td>" +
         "<td class='actions'>" +
           "<button class='btn ghost small' data-act='nedit' data-u='" + esc(n.u) + "'>עריכה</button>" +
