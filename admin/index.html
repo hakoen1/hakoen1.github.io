@@ -690,6 +690,8 @@
       } else if (res.error === "locked") {
         const until = new Date(res.until).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
         $("loginErr").textContent = "יותר מדי ניסיונות שגויים. אפשר לנסות שוב אחרי " + until + ".";
+      } else if (res.error === "not_premium") {
+        $("loginErr").textContent = "ניהול מרחוק זמין במנוי פרמיום. לפרטים פנה למפיץ.";
       } else {
         $("loginErr").textContent = "שם המשתמש או הסיסמה שגויים, או שניהול מרחוק לא הופעל בעמדה.";
       }
