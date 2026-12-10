@@ -30,11 +30,13 @@ h1{font-family:"Frank Ruhl Libre",serif;font-size:clamp(34px,6vw,48px);margin:0;
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row button{flex:1;min-height:44px;border-radius:999px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);font:600 16px Assistant;cursor:pointer}
 .row button.pri{background:var(--gold);color:#1a1405}
+.pb{background:#13233f;border:1px dashed #3a5486;border-radius:14px;padding:12px 16px;margin:0 0 26px;text-align:start;font-size:15.5px;color:var(--mut)}.pb b{color:var(--gold)}.pb input{display:block;margin-top:8px;color:var(--ink);font:inherit;max-width:100%}#pbn{color:var(--ink);margin-top:4px}
 .tips{margin-top:34px;text-align:start;color:var(--mut);font-size:15.5px;background:#13233f;border-radius:14px;padding:14px 18px}
 .tips b{color:var(--ink)}
 </style></head><body><main id="app">
 <h1>הקלטה</h1>
 <p class="sub">לוחצים על הכפתור, שרים, ולוחצים שוב כדי לעצור. ההקלטה נשארת במחשב שלך עד שמורידים אותה.</p>
+<div class="pb"><label for="pbf"><b>פלייבק באוזניות (לא חובה):</b> בוחרים את קובץ השיר, והוא יתנגן אוטומטית כשמתחילים להקליט – רק באוזניות, כדי שלא ייכנס להקלטה.</label><input type="file" id="pbf" accept="audio/*"><div id="pbn"></div></div>
 <div class="stage"><div class="ring" id="ring"></div><button id="btn" aria-label="התחלת הקלטה">הקלטה<span>לחצו להתחלה</span></button></div>
 <div id="time">00:00</div>
 <div id="msg">בלחיצה הראשונה הדפדפן ישאל אם לאפשר שימוש במיקרופון – לוחצים "אישור" / "Allow".</div>
@@ -44,6 +46,7 @@ h1{font-family:"Frank Ruhl Libre",serif;font-size:clamp(34px,6vw,48px);margin:0;
 <script>
 {
 const btn=document.getElementById('btn'),app=document.getElementById('app'),ring=document.getElementById('ring'),timeEl=document.getElementById('time'),msg=document.getElementById('msg'),list=document.getElementById('list');
+let pbAudio=null,pbName='';document.getElementById('pbf').onchange=e=>{const f=e.target.files[0];if(pbAudio){pbAudio.pause();URL.revokeObjectURL(pbAudio.src)}pbAudio=f?new Audio(URL.createObjectURL(f)):null;pbName=f?f.name:'';document.getElementById('pbn').textContent=f?('נבחר: '+f.name+' – לשים אוזניות!'):''};
 let ctx,stream,src,proc,an,chunks=[],rate=44100,start=0,timer=0,raf=0,recording=false,count=0;
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
 function wav(bufs,sr){let len=bufs.reduce((a,b)=>a+b.length,0);const out=new DataView(new ArrayBuffer(44+len*2));const w=(o,s)=>{for(let i=0;i<s.length;i++)out.setUint8(o+i,s.charCodeAt(i))};
@@ -56,12 +59,13 @@ async function begin(){
  an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);
  proc=ctx.createScriptProcessor(4096,1,1);chunks=[];proc.onaudioprocess=e=>{chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)))};
  src.connect(proc);proc.connect(ctx.destination);
+ if(pbAudio){pbAudio.currentTime=0;try{await pbAudio.play()}catch(e){}}
  recording=true;app.classList.add('rec');btn.innerHTML='עצירה<span>לחצו לסיום</span>';btn.setAttribute('aria-label','עצירת הקלטה');msg.className='';msg.textContent='מקליט… שרים בחופשיות.';
  start=performance.now();timer=setInterval(()=>timeEl.textContent=fmt((performance.now()-start)/1000),250);
  const d=new Uint8Array(an.fftSize);const loop=()=>{an.getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));ring.style.transform='scale('+(1+m/128*.35)+')';raf=requestAnimationFrame(loop)};loop();
 }
 function stop(){
- recording=false;clearInterval(timer);cancelAnimationFrame(raf);ring.style.transform='';
+ recording=false;if(pbAudio)pbAudio.pause();clearInterval(timer);cancelAnimationFrame(raf);ring.style.transform='';
  proc.disconnect();src.disconnect();stream.getTracks().forEach(t=>t.stop());ctx.close();
  app.classList.remove('rec');btn.innerHTML='הקלטה<span>לחצו להתחלה</span>';btn.setAttribute('aria-label','התחלת הקלטה');
  const blob=wav(chunks,rate),url=URL.createObjectURL(blob),n=++count,dur=fmt((performance.now()-start)/1000);
